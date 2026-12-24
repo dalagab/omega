@@ -1,0 +1,499 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal private, loopback, or link-local IP endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://192.168.1.10:4782/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.365761bc3075",
+    "severity": "high",
+    "title": "Endpoint: 192.168.1.10"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal private, loopback, or link-local IP endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://127.0.0.1/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.6d426df3ca31",
+    "severity": "high",
+    "title": "Endpoint: 127.0.0.1"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal private or loopback endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://localhost/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.ac0c95776fce",
+    "severity": "high",
+    "title": "Endpoint: localhost"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:Microsoft.Extensions.DependencyInjection.dll: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.BuildTypeNoCache+0x39: newobj System.Reflection.Emit.DynamicMethod..ctor: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.BuildTypeNoCache+0x45: callvirt System.Reflection.Emit.DynamicMethod.GetILGenerator: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.BuildTypeNoCache+0x6b: callvirt System.Reflection.Emit.ILGenerator.get_ILOffset: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.VisitConstructor+0x36: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.VisitConstructor+0x56: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.VisitConstructor+0x79: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:Microsoft.Extensions.DependencyInjection.dll:Microsoft.Extensions.DependencyInjection.ServiceLookup.ILEmitResolverBuilder.VisitScopeCache+0x1f: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:ZuneCommon.xml: /Home/PgUp/Del/End/PgDn",
+      "artifact:ZuneCommon.xml: p://127.0.0.1:{port}</c>",
+      "artifact:ZuneCommon.xml: C:\\Program Files\\cloudflared.exe",
+      "artifact:ZuneCommon.xml: Z:\\usr\\bin\\cloudflared",
+      "artifact:ZuneCommon.xml: s://host/</c> with path <c>/ws</c>",
+      "artifact:ZuneCommon.xml: s://host/ws?token=...</c>.",
+      "artifact:MessagePack.dll: s://github.com/Cysharp/MessagePack-CSharp",
+      "artifact:ZuneCommon.dll: s://github.com/zunetrix/ZuneCommon.git"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:ZuneCommon.dll: SigScanner",
+      "artifact:ZuneCommon.dll: SigScanner",
+      "metadata:MasterOfPuppets.dll: SigScanner",
+      "metadata:MasterOfPuppets.dll: Dalamud.Hooking",
+      "metadata:MasterOfPuppets.dll: HookFromAddress",
+      "il:MasterOfPuppets.dll:MasterOfPuppets.GameFunctions..cctor+0x14: call MasterOfPuppets.DalamudApi.get_SigScanner: SigScanner",
+      "il:MasterOfPuppets.dll:MasterOfPuppets.GameFunctions..cctor+0x24: callvirt Dalamud.Plugin.Services.ISigScanner.TryGetStaticAddressFromSig: SigScanner",
+      "il:MasterOfPuppets.dll:MasterOfPuppets.DisconnectRecoveryManager..ctor+0x42: call MasterOfPuppets.DalamudApi.get_SigScanner: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "network",
+    "description": "References APIs that can listen for inbound local/network connections.",
+    "evidence_json": [
+      "artifact:ZuneCommon.xml: HttpListener",
+      "artifact:ZuneCommon.xml: TcpListener",
+      "metadata:ZuneCommon.dll: TcpListener",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer..ctor+0x65: newobj System.Net.Sockets.TcpListener..ctor: TcpListener",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.get_Port+0x1a: callvirt System.Net.Sockets.TcpListener.get_LocalEndpoint: TcpListener",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.Start+0x6: callvirt System.Net.Sockets.TcpListener.Start: TcpListener",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.Dispose+0x26: callvirt System.Net.Sockets.TcpListener.Stop: TcpListener",
+      "il:ZuneCommon.dll:<AcceptLoopAsync>d__19.MoveNext+0x42: callvirt System.Net.Sockets.TcpListener.AcceptTcpClientAsync: TcpListener"
+    ],
+    "rule_id": "local.listener",
+    "severity": "caution",
+    "title": "Local server/listener"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Microsoft.Extensions.DependencyInjection.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:System.Text.Json.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:System.Memory.Data.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:Microsoft.Extensions.Primitives.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:System.IO.Pipelines.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:runtimes/browser/lib/net10.0/System.Text.Encodings.Web.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:System.Diagnostics.DiagnosticSource.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:ZuneCommon.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://www.w3.org/1998/Math/MathML"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3b7db106ca09",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://www.w3.org/1999/xhtml"
+    ],
+    "rule_id": "network.endpoint.insecure-http.68e643305864",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: http://www.w3.org/2000/svg"
+    ],
+    "rule_id": "network.endpoint.insecure-http.75aa47264e79",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.Extensions.DependencyInjection.dll: http://www.microsoft.com0/",
+      "artifact:System.Text.Json.dll: http://www.microsoft.com0/",
+      "artifact:System.Memory.Data.dll: http://www.microsoft.com0/",
+      "artifact:Microsoft.Extensions.Primitives.dll: http://www.microsoft.com0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7b602439ebe0",
+    "severity": "caution",
+    "title": "Endpoint: www.microsoft.com0"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://v2.xivapi.com/api/asset/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.0543bcb42a31",
+    "severity": "caution",
+    "title": "Endpoint: v2.xivapi.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://my-site.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.0d413f6697e8",
+    "severity": "caution",
+    "title": "Endpoint: my-site.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/exp/{0}&"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.0e0c07a7a3c4",
+    "severity": "caution",
+    "title": "Endpoint: docs.protobuf-net.dev"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://registry.npmjs.org/preact/-/preact-11.3.0.tgz"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.13ca8666ecbc",
+    "severity": "caution",
+    "title": "Endpoint: registry.npmjs.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.Core.dll: https://stackoverflow.com/q/2152978/23354"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.276522ffc865",
+    "severity": "caution",
+    "title": "Endpoint: stackoverflow.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://v2.xivapi.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.2f67d4c1e847",
+    "severity": "caution",
+    "title": "Endpoint: v2.xivapi.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://v2.xivapi.com/api/asset"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.2fa9a1396e6f",
+    "severity": "caution",
+    "title": "Endpoint: v2.xivapi.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/exp/{0"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8cfa2979e750",
+    "severity": "caution",
+    "title": "Endpoint: docs.protobuf-net.dev"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://xxxx.trycloudflare.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.99f4fabe09eb",
+    "severity": "caution",
+    "title": "Endpoint: xxxx.trycloudflare.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.json: https://i.imgur.com/uFq8py7.png"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.b606f5f88263",
+    "severity": "caution",
+    "title": "Endpoint: i.imgur.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.Core.dll: https://stackoverflow.com/q/11564914/23354"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.cb0f497faf1a",
+    "severity": "caution",
+    "title": "Endpoint: stackoverflow.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:ZuneCommon.dll: https://v2.xivapi.com/api/asset/ui/icon/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.db9070db6028",
+    "severity": "caution",
+    "title": "Endpoint: v2.xivapi.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://streamer.example.org/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.ed3f7fdb5c67",
+    "severity": "caution",
+    "title": "Endpoint: streamer.example.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/contract_first"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.f46235c77f1d",
+    "severity": "caution",
+    "title": "Endpoint: docs.protobuf-net.dev"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "artifact:ZuneCommon.xml: System.Net.Sockets",
+      "artifact:ZuneCommon.xml: TcpClient",
+      "metadata:ZuneCommon.dll: System.Net.Sockets",
+      "metadata:ZuneCommon.dll: TcpClient",
+      "metadata:ZuneCommon.dll: Socket.Connect",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer..ctor+0x65: newobj System.Net.Sockets.TcpListener..ctor: System.Net.Sockets",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.get_Port+0x1a: callvirt System.Net.Sockets.TcpListener.get_LocalEndpoint: System.Net.Sockets",
+      "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.Start+0x6: callvirt System.Net.Sockets.TcpListener.Start: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "artifact:ZuneCommon.xml: CreateProcess",
+      "artifact:MessagePack.dll: System.Diagnostics.Process",
+      "artifact:MessagePack.dll: ProcessStartInfo",
+      "metadata:ZuneCommon.dll: System.Diagnostics.Process",
+      "metadata:ZuneCommon.dll: ProcessStartInfo",
+      "metadata:ZuneCommon.dll: ShellExecute",
+      "metadata:ZuneCommon.dll: Process.Start",
+      "il:ZuneCommon.dll:ZuneCommon.Web.TunnelService.TryStart+0x38: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "artifact:ZuneCommon.xml: WriteAllText",
+      "metadata:ZuneCommon.dll: FileStream",
+      "metadata:ZuneCommon.dll: Directory.CreateDirectory",
+      "metadata:ZuneCommon.dll: WriteAllText",
+      "metadata:ZuneCommon.dll: File.Delete",
+      "metadata:ZuneCommon.dll: File.Move",
+      "il:ZuneCommon.dll:ZuneCommon.Util.JsonFile.Save+0x17: call ZuneCommon.Util.JsonFile.WriteAllTextAtomic: WriteAllText",
+      "il:ZuneCommon.dll:ZuneCommon.Util.JsonFile.ReadAllTextShared+0x4: newobj System.IO.FileStream..ctor: FileStream"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal Discord community invite; this is not evidence of a network data transfer. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://discord.gg/BTsHyBzGsN"
+    ],
+    "rule_id": "network.endpoint.community-invite.f0a125fc6738",
+    "severity": "informational",
+    "title": "Community invite: Discord"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.Extensions.Options.dll: https://github.com/mono/linker/issues/1416"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.02c17b1985f5",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KTrie.dll: https://github.com/kpol/trie"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.3bc0a89436e7",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.json: https://github.com/zunetrix/MasterOfPuppets"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.68dfbde69171",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SerializerFoundation.dll: https://github.com/Cysharp/SerializerFoundation"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.7db9d9e57839",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:protobuf-net.dll: https://github.com/protobuf-net/protobuf-net",
+      "artifact:protobuf-net.Core.dll: https://github.com/protobuf-net/protobuf-net"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.810c99f036fe",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:System.Memory.Data.dll: https://github.com/dotnet/runtime",
+      "artifact:Microsoft.Extensions.Primitives.dll: https://github.com/dotnet/runtime",
+      "artifact:Microsoft.Extensions.Logging.Abstractions.dll: https://github.com/dotnet/runtime",
+      "artifact:Microsoft.Extensions.DependencyInjection.Abstractions.dll: https://github.com/dotnet/runtime"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.9f15c9767ba8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MessagePack.dll: https://github.com/Cysharp/MessagePack-CSharp"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.b89cb35b2f94",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.Extensions.DependencyInjection.dll: https://github.com/dotnet/dotnet",
+      "artifact:System.Text.Json.dll: https://github.com/dotnet/dotnet",
+      "artifact:System.IO.Pipelines.dll: https://github.com/dotnet/dotnet",
+      "artifact:runtimes/browser/lib/net10.0/System.Text.Encodings.Web.dll: https://github.com/dotnet/dotnet"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.c2aa6da77912",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:XivIpc.dll: https://github.com/pffxivtools/<redacted>/releases/latest/download/XivIpc.NativeHost-linux-x64.tar.gz"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.e9a2c712f0ae",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MasterOfPuppets.dll: https://github.com/zunetrix/MasterOfPuppets"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f53c603a9eaf",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:ZuneCommon.dll: https://github.com/zunetrix/ZuneCommon.git"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f61b90beecf3",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:XivIpc.dll: System.Net.Http.HttpClient",
+      "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.DownloadNativeHostArchive+0xb: callvirt System.Net.Http.HttpClient.GetAsync: System.Net.Http.HttpClient",
+      "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager..cctor+0xc: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager..cctor+0x1a: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

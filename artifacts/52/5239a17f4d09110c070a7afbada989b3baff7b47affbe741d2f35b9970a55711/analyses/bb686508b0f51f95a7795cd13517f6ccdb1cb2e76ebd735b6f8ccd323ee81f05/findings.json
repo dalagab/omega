@@ -1,0 +1,745 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use.",
+    "evidence_json": [
+      "il:KamiToolKit.dll:KamiToolKit.BaseTypes.NativeAddon.OnFireCallback+0x9a: callvirt FireCallback.Invoke"
+    ],
+    "rule_id": "automation.game.ui.callback",
+    "severity": "caution",
+    "title": "Game UI callback/control"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:KamiToolKit.dll: s://github.com/MidoriKami/KamiToolKit",
+      "artifact:SelkenBox.dll: s://qu.sdo.com/tools-shop?merchantId=1",
+      "artifact:SelkenBox.dll: s://qu.sdo.com/product-detail/a711386e73f00e8cb63a",
+      "artifact:SelkenBox.dll: s://qu.sdo.com/product-detail/98e85c737f4690d8fa59",
+      "artifact:SelkenBox.dll: s://www.ff14.co.kr/shop/home/detail/992",
+      "artifact:SelkenBox.dll: s://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0468ac08074",
+      "artifact:SelkenBox.dll: s://jp.finalfantasyxiv.com/lodestone/playguide/db/item/e8cfe4fe7b7",
+      "artifact:SelkenBox.dll: s://jp.finalfantasyxiv.com/lodestone/playguide/db/item/002a0d870d2"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:KamiToolKit.dll: Dalamud.Hooking",
+      "metadata:KamiToolKit.dll: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.Controllers.NativeListController`2.LoadPopulators+0x3d: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.Controllers.NativeListController`2.LoadPopulators+0x83: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.BaseTypes.NativeAddon.InitializeCloseCallback+0x2b: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "artifact:KamiToolKit.dll: Dalamud.Hooking",
+      "artifact:KamiToolKit.dll: HookFromAddress",
+      "metadata:SelkenBox.dll: Dalamud.Hooking"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://ffpay.sdo.com/pc/giftsStation/index.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8bd7011c7b06",
+    "severity": "caution",
+    "title": "Endpoint: ffpay.sdo.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://actff1.web.sdo.com/20240520_NewJingCai/index.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.dcd25c74860e",
+    "severity": "caution",
+    "title": "Endpoint: actff1.web.sdo.com"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:SelkenBox.dll: System.Diagnostics.Process",
+      "metadata:SelkenBox.dll: ProcessStartInfo",
+      "metadata:SelkenBox.dll: ShellExecute",
+      "metadata:SelkenBox.dll: Process.Start",
+      "il:SelkenBox.dll:ArmoireButlerPlugin.Windows.MainWindow.OpenStoreOutfitLink+0x0: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:SelkenBox.dll:ArmoireButlerPlugin.Windows.MainWindow.OpenStoreOutfitLink+0x0: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:SelkenBox.dll:ArmoireButlerPlugin.Windows.MainWindow.OpenStoreOutfitLink+0x11: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: System.Diagnostics.Process",
+      "il:SelkenBox.dll:ArmoireButlerPlugin.Windows.MainWindow.OpenStoreOutfitLink+0x11: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:DataFeed.Core.dll: File.Delete",
+      "metadata:DataFeed.Core.dll: Directory.CreateDirectory",
+      "metadata:DataFeed.Core.dll: WriteAllBytes",
+      "metadata:DataFeed.Core.dll: File.Move",
+      "metadata:DataFeed.Core.dll: Directory.Delete",
+      "il:DataFeed.Core.dll:Selken.DataFeed.DataFeedReadOnlyClient.TryActivatePending+0x15a: call System.IO.File.Delete: File.Delete",
+      "il:DataFeed.Core.dll:Selken.DataFeed.DataFeedReadOnlyClient.WriteBytesAtomically+0x6: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:DataFeed.Core.dll:Selken.DataFeed.DataFeedReadOnlyClient.WriteBytesAtomically+0x4e: call System.IO.File.WriteAllBytes: WriteAllBytes"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/126279cce3d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.04725d0accfc",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/10d31297b52"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.056df6e070dc",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/002a0d870d2"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.085a3b4d7f51",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0a2efea5c2e"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.0a3816fc50ed",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0a00db0ecb2"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.124cc70c7d9e",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/05fafa14fbc"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.1446f2125a9b",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1e2b5ea5c2c"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.17d2d7929ba3",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0486e9476b4"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.191b81f60f7c",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0468ac08074"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.1990fff2908d",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/204f64a5021"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.1af9f0ad7ca1",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/216789dc66a"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.22913afd4804",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0b296ac5953"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.29015997c411",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1dfd39a6b5b"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.2e42d184b597",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/127963c5f6d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.2f78a1e31d99",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/00ceff9d426"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.30a03128d575",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0fb7502d56e"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.3118948e97ee",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/031dd900039"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.31402d6b9a28",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0ff24f05adb"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.329018a5b01e",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1e6ef4ec8cd"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.36c8988e1e70",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1d17f8a7c75"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.393473c8f5ee",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0f65a6cd8a3"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.3d86cc62a083",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0cfcf9e4492"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.400f1f160c79",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/031ecb32b08"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.40e1c50fa4cf",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1a6c515a687"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.4a65e5ce2e84",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0752fc7807b"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.4ef55b52cccb",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1a8ef0c473e"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.5f58022ccf60",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1eb02c24041"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.679369df58e3",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/2676857bf13"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.6c1aa2b57a64",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/16becbf82db"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.6fde9b973ef6",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/131e5175e4b"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.70a43444ce74",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0afea93acf4"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.72db27a68c66",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/05dc34d6330"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.7583e3b53ae6",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/197f963c5e5"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.790462770ef8",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/09438cb12da"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.7ebd009a39b9",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/140063a2741"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.80ba4e87fc1c",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/2388eb77122"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.84156bba51d2",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0b1abab2b83"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.8a4c709f4fda",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/11987c2fad3"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.8af793fc3dc9",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/21d486a0773"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.8b40931d453d",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/08c2749ea5d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.91fa4ff031c2",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/08e54d3b37c"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.9740e1cc15d8",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0183466db78"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.a7032d61679f",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/01a36b0b141"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.b699f1d7ccc7",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1f6cb95976a"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.b81dd5aa0054",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/0dd8907e2d1"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.b9a3b527b040",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1b600971823"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.c1d7b9c326bc",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/055df97ca14"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.c6d094fe0d84",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/12b1fa56fb0"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.cace3b81bc37",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/05b54d0747d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.d031861d4a6e",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/016c2326d0e"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.de2c3222ca8a",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/040474b740d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.dfa329db7249",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1c81de9cf90"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.e082c6b70858",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1b52f10d601"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.e74cfb92e3e5",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/21124e3521d"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.e75ca936170a",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/126069c4081"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.ed0b70927918",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/11b7df9b269"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.f606b5d2b2fa",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/254d9a446da"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.f810d8724280",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/258426893fe"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.f8693eb21b96",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/22b76fef03b"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.f91adda422a6",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/1cc8fd69bab"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.fcd36106c0c7",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal link to an official FFXIV Lodestone page. It does not prove the plugin reads profile or account data. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SelkenBox.dll: https://jp.finalfantasyxiv.com/lodestone/playguide/db/item/00d107657e4"
+    ],
+    "rule_id": "network.endpoint.ffxiv-lodestone-link.fd506815a50b",
+    "severity": "informational",
+    "title": "Official FFXIV Lodestone page link"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KamiToolKit.dll: https://github.com/MidoriKami/KamiToolKit"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.8a29a1007d74",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:DataFeed.Core.dll: System.Net.Http.HttpClient",
+      "il:DataFeed.Core.dll:<DownloadAsync>d__34.MoveNext+0x151: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient",
+      "metadata:SelkenBox.dll: System.Net.Http.HttpClient",
+      "il:SelkenBox.dll:FashionCheckHelperPlugin.Services.FashionCheckDataUpdateCoordinator.CreateReadOnlyHttpClient+0x0: newobj System.Net.Http.HttpClientHandler..ctor: System.Net.Http.HttpClient",
+      "il:SelkenBox.dll:FashionCheckHelperPlugin.Services.FashionCheckDataUpdateCoordinator.CreateReadOnlyHttpClient+0x7: callvirt System.Net.Http.HttpClientHandler.set_AllowAutoRedirect: System.Net.Http.HttpClient",
+      "il:SelkenBox.dll:FashionCheckHelperPlugin.Services.FashionCheckDataUpdateCoordinator.CreateReadOnlyHttpClient+0xe: callvirt System.Net.Http.HttpClientHandler.set_UseCookies: System.Net.Http.HttpClient",
+      "il:SelkenBox.dll:FashionCheckHelperPlugin.Services.FashionCheckDataUpdateCoordinator.CreateReadOnlyHttpClient+0x13: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:SelkenBox.dll:FashionCheckHelperPlugin.Services.FashionCheckDataUpdateCoordinator.CreateReadOnlyHttpClient+0x1e: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

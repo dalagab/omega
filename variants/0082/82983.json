@@ -1,0 +1,2063 @@
+{
+  "analysis": {
+    "analysisId": "410ed7d227ba5bb9c6ef50b310a0ec6562c2f3e9bcc33e67b358ce1431842882",
+    "artifactSha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+    "path": "artifacts/b0/b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2/analyses/410ed7d227ba5bb9c6ef50b310a0ec6562c2f3e9bcc33e67b358ce1431842882",
+    "recordCount": 5629
+  },
+  "current": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+    "artifact_url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+    "assembly_version": "0.4.0.0",
+    "automation_capabilities_json": [
+      {
+        "automationLevel": "ui-automation",
+        "capabilityId": "game.ui.callback",
+        "confidence": "very-high",
+        "evidence": [
+          "il:InventoryPlus.dll:InventoryPlus.Game.Vendor+0x292: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.FireCallback"
+        ],
+        "indirect": false,
+        "label": "Game UI callback/control",
+        "reachable": true,
+        "reason": "Invokes game-addon callback or event mechanisms that can drive game UI state."
+      },
+      {
+        "automationLevel": "ui-automation",
+        "capabilityId": "game.ui.inventory_control",
+        "confidence": "very-high",
+        "evidence": [
+          "il:InventoryPlus.dll:InventoryPlus.Game.SwapStacks+0x151: call FFXIVClientStructs.FFXIV.Client.Game.InventoryManager.MoveItemSlot",
+          "il:InventoryPlus.dll:InventoryPlus.Game.Send+0x68: call FFXIVClientStructs.FFXIV.Client.Game.InventoryManager.DiscardItem"
+        ],
+        "indirect": false,
+        "label": "Inventory UI/control",
+        "reachable": true,
+        "reason": "Invokes inventory-mutating or inventory-action functionality."
+      }
+    ],
+    "automation_level": "ui-automation",
+    "capabilities_json": [
+      "Endpoint: github.com",
+      "Endpoint: universalis.app",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Inventory UI/control",
+      "Network access"
+    ],
+    "caution_count": 3,
+    "critical_count": 0,
+    "error": "",
+    "findings_json": [
+      {
+        "category": "filesystem",
+        "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+        "evidence": [],
+        "ruleId": "filesystem.external-path",
+        "severity": "caution",
+        "title": "Hard-coded external file path"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for inventory ui/control. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+        "evidence": [
+          "il:InventoryPlus.dll:InventoryPlus.Game.SwapStacks+0x151: call FFXIVClientStructs.FFXIV.Client.Game.InventoryManager.MoveItemSlot",
+          "il:InventoryPlus.dll:InventoryPlus.Game.Send+0x68: call FFXIVClientStructs.FFXIV.Client.Game.InventoryManager.DiscardItem"
+        ],
+        "ruleId": "automation.game.ui.inventory_control",
+        "severity": "caution",
+        "title": "Inventory UI/control"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+        "evidence": [
+          "il:InventoryPlus.dll:InventoryPlus.Game.Vendor+0x292: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.FireCallback"
+        ],
+        "ruleId": "automation.game.ui.callback",
+        "severity": "caution",
+        "title": "Game UI callback/control"
+      },
+      {
+        "category": "network",
+        "description": "References HTTP/network client APIs.",
+        "evidence": [
+          "metadata:InventoryPlus.dll: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x22: newobj System.Net.Http.HttpClientHandler..ctor: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x29: callvirt System.Net.Http.HttpClientHandler.set_AutomaticDecompression: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x30: callvirt System.Net.Http.HttpClientHandler.set_AllowAutoRedirect: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x37: callvirt System.Net.Http.HttpClientHandler.set_UseCookies: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x3c: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x4a: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+          "il:InventoryPlus.dll:InventoryPlus.MarketClient..ctor+0x56: callvirt System.Net.Http.HttpClient.set_MaxResponseContentBufferSize: System.Net.Http.HttpClient"
+        ],
+        "ruleId": "network.http",
+        "severity": "informational",
+        "title": "Network access"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: Universalis (FFXIV market data). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:InventoryPlus.dll: https://universalis.app/api/v2/aggregated/"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.cfc343db31fe",
+        "severity": "informational",
+        "title": "Endpoint: universalis.app"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image4.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.b90a648cf742",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.b2be7bff91f3",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:InventoryPlus.dll: https://github.com/finor-a/<redacted>"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.ab791f4a9060",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/icon.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.92c6de0a2c30",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image2.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.34c0446ef20c",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image3.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.146208e07382",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image1.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.0f1c6b985076",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:InventoryPlus.json: https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image5.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.0eb113139250",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      }
+    ],
+    "high_count": 0,
+    "highest_severity": "caution",
+    "informational_count": 10,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-2f9236769e89c0aa",
+      "artifactBytes": 58399,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "0.4.0.0",
+        "artifactBytes": 58399,
+        "artifactSha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+        "catalogAssemblyVersion": "0.4.0.0",
+        "manifestInternalName": "InventoryPlus",
+        "manifestPath": "InventoryPlus.json",
+        "manifestRepositoryUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1494756280/81505e20-a1bf-47dd-a969-48f0b9439483?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-24T04%3A16%3A42Z&rscd=attachment%3B+filename%3DInventoryPlus.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-24T03%3A16%3A22Z&ske=2026-12-24T04%3A16%3A42Z&sks=b&skv=2018-11-09&sig=B0f%2F%2BukBFSaNGXXO4LV0EDKuzCc7utodzY7AmDlBklM%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODA4MzQwMywibmJmIjoxNzk4MDgzMTAzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.YYmRnKVrmLLfbq335zwTLeBTMgGHl0TiUcDrY2nY9vU&response-content-disposition=attachment%3B%20filename%3DInventoryPlus.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": true
+          },
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.inventory_control",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Inventory UI/control",
+            "reachable": true
+          }
+        ],
+        "level": "ui-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.inventory_control",
+            "label": "Inventory UI/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "universalis.app",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "universalis.app",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 7,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 7,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Endpoint: github.com",
+        "Endpoint: universalis.app",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Inventory UI/control",
+        "Network access"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "game.memory.read",
+        "game.ui.callback",
+        "game.ui.inventory_control",
+        "network.http",
+        "network.outbound"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 3,
+        "critical": 0,
+        "high": 0,
+        "informational": 10
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "caution",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 16,
+          "exactVersionObservedCount": 16,
+          "families": {
+            "managed-assembly": 16
+          },
+          "fingerprint": "342c50fd4922ce5a2f7b533e9c7f61ef7c20885b179d9529fa4bbc5b182f3256",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 0,
+            "platformLibrary": 0
+          },
+          "nativeRelationships": [],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 1,
+            "observed": 15
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 16,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 1,
+            "observed": 15,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 16
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 9,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 8,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 8,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "universalis.app",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 9,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/icon.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image1.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image2.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image3.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image4.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image5.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "universalis.app",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "FFXIV market data",
+            "url": "https://universalis.app/api/v2/aggregated/"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+        "internalName": "InventoryPlus",
+        "manifestVersion": "0.4.0.0",
+        "observationId": 134257,
+        "observationKey": "manifest-86a5a7e26675d23dcf671772934b",
+        "repositoryUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 82983
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 1,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 3,
+        "uncompressedBytes": 131028
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-2f9236769e89c0aa",
+        "attemptId": "attempt-v2-1da4bfd323983c96",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-86c3a96268b95a45",
+        "definitionsRevision": "defs-v1-935ee91d258c61a2",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-82983",
+        "queueSeedRevision": "queue-seed-v2-ac45d9fcb571d06b9afe",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-96a5a342303b09ae",
+        "targetFingerprint": "artifact-target-v2-d17c730c0a023c5519e0",
+        "variantId": 82983,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2026-12-24T03:31:43Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/finor-a/inventory-plus-ffxiv-dalamud"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 7,
+    "scanned_at_utc": "2026-12-24T03:31:43Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_repository": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 82983
+  },
+  "derived": {
+    "dependencyDrift": [],
+    "scanLineage": {
+      "artifact_changed": 0,
+      "assembly_version_changed": 0,
+      "change_basis": "baseline",
+      "current_artifact_sha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+      "current_assembly_version": "0.4.0.0",
+      "current_scan_id": 7,
+      "current_scanner_version": "2.15.0",
+      "current_source_commit": "",
+      "detected_at_utc": "2026-12-24T03:31:44Z",
+      "previous_artifact_sha256": "",
+      "previous_assembly_version": "",
+      "previous_scan_id": null,
+      "previous_scanner_version": "",
+      "previous_source_commit": "",
+      "scanner_changed": 0,
+      "source_changed": 0,
+      "variant_id": 82983
+    },
+    "sourceArtifactComparison": {
+      "artifact_dependency_count": 16,
+      "artifact_only_count": 16,
+      "artifact_only_json": [
+        {
+          "componentKey": "assembly:dalamud",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "15.0.4.3"
+          ]
+        },
+        {
+          "componentKey": "assembly:dalamud.bindings.imgui",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud.Bindings.ImGui",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:ffxivclientstructs",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "FFXIVClientStructs",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.58.1.9564"
+          ]
+        },
+        {
+          "componentKey": "assembly:interopgenerator.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "InteropGenerator.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:inventoryplus",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly"
+          ],
+          "name": "InventoryPlus",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "0.4.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina.excel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina.Excel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.drawing.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Drawing.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.memory",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Memory",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.http",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Http",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.numerics.vectors",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Numerics.Vectors",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        }
+      ],
+      "artifact_project_sha256": "",
+      "compared_at_utc": "2026-12-24T03:31:44Z",
+      "comparison_id": 3,
+      "comparison_status": "source-unavailable",
+      "matched_component_count": 0,
+      "requirement_mismatch_count": 0,
+      "requirement_mismatches_json": [],
+      "scan_id": 7,
+      "source_available": 0,
+      "source_dependency_count": 0,
+      "source_only_count": 0,
+      "source_only_json": [],
+      "source_project_sha256": "",
+      "variant_id": 82983,
+      "version_mismatch_count": 0,
+      "version_mismatches_json": []
+    }
+  },
+  "derivedEvidence": {
+    "advisoryMatches": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0082/82983/advisory-matches.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyIssues": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0082/82983/dependency-issues.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyResolutions": {
+      "files": [
+        {
+          "bytes": 15084,
+          "encoding": "json",
+          "path": "derived/variants/0082/82983/dependency-resolutions.json",
+          "recordDigest": "d2438c5d81df7642d2773b960d1282006e2140369ee16ed34b6a9d1b404c2b84",
+          "records": 16,
+          "sha256": "3b743fe2ade626f0a542b310bf18d4a20b35411d6ee121a6bd77b629d501330b"
+        }
+      ],
+      "recordDigest": "d2438c5d81df7642d2773b960d1282006e2140369ee16ed34b6a9d1b404c2b84",
+      "records": 16
+    },
+    "sourceAnalysisCache": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0082/82983/source-analysis-cache.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "formatVersion": 2,
+  "lifecycle": {
+    "catalogRevision": "",
+    "identityFingerprint": "90fdaa42d78cd2f5cff7698a9240f8e60ab15f2d89aac5326f94816c0cdc0b72",
+    "schema": "omega.security-evidence.variant-lifecycle.v1",
+    "state": "active"
+  },
+  "observations": {
+    "collections": {
+      "artifactIdentity": {
+        "backingDataset": "artifactIdentity",
+        "collectionSchema": "omega.sigmascope.observation.artifact-identity.v1",
+        "completeness": "retained",
+        "recordDigest": "d7834f82db8e7a8c3ae59f2b10dc64a37f69e5cba593be696fd0de95deaf73dc",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "binaryClassifications": {
+        "backingDataset": "binaryClassifications",
+        "collectionSchema": "omega.sigmascope.observation.binary-classifications.v1",
+        "completeness": "retained",
+        "recordDigest": "3127d4477cce4c126af4354a6b5d505e96bfa6fbffcb5f3c00485b529783323f",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "dependencies": {
+        "backingDataset": "dependencies",
+        "collectionSchema": "omega.sigmascope.observation.dependencies.v1",
+        "completeness": "retained",
+        "recordDigest": "581fa2e2f6da866fda5678a637ab9188e4a65b1596559cb8f1888503514ca38f",
+        "records": 16,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "developerProfile": {
+        "backingDataset": "compact-report",
+        "collectionSchema": "omega.sigmascope.input.developer-profile.v1",
+        "completeness": "retained-summary",
+        "recordDigest": "a2662eabea248e62f1e60f536f005467592a1336d237fcf21b36074f72b904ca",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "developer-claim",
+        "srlEligible": true
+      },
+      "ipcIntegrations": {
+        "backingDataset": "ipc",
+        "collectionSchema": "omega.sigmascope.observation.ipc.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedAssemblies": {
+        "backingDataset": "assemblies",
+        "collectionSchema": "omega.sigmascope.observation.managed-assemblies.v1",
+        "completeness": "retained",
+        "recordDigest": "d003f8dbf89b560d7993cd9b81e2efe470b7244cef26d9a3e1ba3100e1eb5ba3",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedCallSites": {
+        "backingDataset": "calls",
+        "collectionSchema": "omega.sigmascope.observation.managed-calls.v1",
+        "completeness": "retained",
+        "recordDigest": "ba13514ea77d7a7a76485dbfa492efce510463585267810e7cbbf5323cf36aeb",
+        "records": 3731,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedReachability": {
+        "backingDataset": "reachability",
+        "collectionSchema": "omega.sigmascope.observation.managed-reachability.v1",
+        "completeness": "retained",
+        "recordDigest": "4f513489db6d7c0639a137e348c044ea34b475e0101b47a0757b2d4b2a186105",
+        "records": 1157,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedSymbols": {
+        "backingDataset": "symbols",
+        "collectionSchema": "omega.sigmascope.observation.managed-symbols.v1",
+        "completeness": "retained",
+        "recordDigest": "4f427c56276e6d7b53b3d2b5c85e64af29254c92dc020506a01f0f40ac610c38",
+        "records": 673,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "manifestObservation": {
+        "backingDataset": "manifestObservation",
+        "collectionSchema": "omega.sigmascope.observation.manifest.v1",
+        "completeness": "retained",
+        "recordDigest": "e6c7a5115c12a584d68a26292aa5f05d412b06d9d61fc6c3093a34521b1039f5",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "namespaceImports": {
+        "backingDataset": "imports",
+        "collectionSchema": "omega.sigmascope.observation.namespace-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "networkEndpoints": {
+        "backingDataset": "networkEndpoints",
+        "collectionSchema": "omega.sigmascope.observation.network-endpoints.v1",
+        "completeness": "retained",
+        "recordDigest": "f7d914d98a909c33b3082569a38c02b3f39911b55784756f8713ce09a8d7741b",
+        "records": 9,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "secondarySecurity": {
+        "backingDataset": "secondarySecurity",
+        "collectionSchema": "omega.sigmascope.observation.secondary-security.v1",
+        "completeness": "retained",
+        "recordDigest": "1cfea2e7f40bc01b937be3dc5758bfd2df420ced87bdbf2ddc61e09db1bb4aa9",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "hygiene-evidence",
+        "srlEligible": true
+      },
+      "sourceAttribution": {
+        "backingDataset": "sourceAttribution",
+        "collectionSchema": "omega.sigmascope.observation.source-attribution.v1",
+        "completeness": "retained",
+        "recordDigest": "4252219282bee08342084bcb7def2972baa4b4d0df2afd2932c1b4c81c58cdba",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "sourceFiles": {
+        "backingDataset": "sourceFiles",
+        "collectionSchema": "omega.sigmascope.observation.source-files.v1",
+        "completeness": "retained",
+        "recordDigest": "53b39fa2322d727c4d202dd853fff69acde526cc2cdcf100c29581be83ca6273",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "staticPatternMatches": {
+        "backingDataset": "staticPatternMatches",
+        "collectionSchema": "omega.sigmascope.observation.static-pattern-matches.v1",
+        "completeness": "retained",
+        "recordDigest": "6cf03a56b1271f272e92e25c209ac9b7e421dda0628d5a19a547c1c8e4f78c56",
+        "records": 10,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      }
+    },
+    "contractRevision": "observations-v1-1e78d17eb03ed5c4",
+    "legacyCompatibility": false,
+    "missingCollections": [
+      "nativeImports",
+      "sourceBuildEdges",
+      "sourceBuildEnvironment",
+      "sourceBuildInputs",
+      "sourceBuildProjects",
+      "sourceConditions",
+      "sourceDataFlow",
+      "sourceDependencyDeclarations",
+      "sourceFlowEdges",
+      "sourceOperations",
+      "sourceProvenance",
+      "sourceReleaseWorkflows",
+      "sourceTriggers"
+    ],
+    "observationDigest": "obs-d85df93ff733e507e4684acb33c8c50c96fc7b75a9e42d5b89bbd2250bed1e10",
+    "providerRevisions": {
+      "artifactAnalysisRevision": "artifact-analysis-v3-2f9236769e89c0aa",
+      "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f"
+    },
+    "schema": "omega.sigmascope.observation-contract.v1"
+  },
+  "plugin": {
+    "active": 1,
+    "canonical_name": "InventoryPlus",
+    "first_seen_utc": "2026-12-15T22:37:04Z",
+    "internal_name": "InventoryPlus",
+    "last_seen_utc": "2026-12-24T03:16:59Z",
+    "plugin_id": 1749
+  },
+  "pluginId": 1749,
+  "presentation": {
+    "images": [
+      {
+        "kind": "screenshot",
+        "source": "manifest",
+        "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image1.png"
+      },
+      {
+        "kind": "screenshot",
+        "source": "manifest",
+        "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image2.png"
+      },
+      {
+        "kind": "screenshot",
+        "source": "manifest",
+        "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image3.png"
+      },
+      {
+        "kind": "screenshot",
+        "source": "manifest",
+        "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image4.png"
+      },
+      {
+        "kind": "screenshot",
+        "source": "manifest",
+        "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image5.png"
+      }
+    ],
+    "plugin": {
+      "description": "Open your bags or Armoury Chest and type /invplus. Sort gear by item level and review marked items before discarding. Transfers and NPC sales are available in bags. Preview is on by default. Open Market value or use /invplus market for home-world estimates via Universalis. This sends world and item IDs to Universalis.",
+      "images": [
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image1.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image2.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image3.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image4.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image5.png"
+      ],
+      "nsfw": false,
+      "official": false,
+      "richCard": true,
+      "richnessScore": 51335,
+      "summary": "Sort bags and Armoury gear, review stacks and check market prices.",
+      "webEnriched": true
+    },
+    "projectRepository": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+    "schema": "omega.evidence.presentation.v1",
+    "website": {
+      "description": "",
+      "homepage": "",
+      "images": [
+        "https://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/docs/images/Market.png",
+        "https://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/docs/images/Panel.png",
+        "https://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/docs/images/Sort.png",
+        "https://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/docs/images/Protection.png",
+        "https://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/docs/images/Discard.png"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source",
+          "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud"
+        },
+        {
+          "kind": "docs",
+          "label": "Documentation",
+          "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/blob/master/docs/GUIDE.md"
+        },
+        {
+          "kind": "issues",
+          "label": "Issues",
+          "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/issues/new?title=%5BBug%5D%20"
+        },
+        {
+          "kind": "releases",
+          "label": "Releases",
+          "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/latest"
+        }
+      ],
+      "omegaBannerUrl": "",
+      "readmeExcerpt": "<p align=\"center\">\n  <img src=\"docs/images/banner.png\" width=\"100%\" alt=\"InventoryPlus — Your inventory, under control.\">\n</p>\n\n<p align=\"center\">\n  <a href=\"https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/latest\"><img alt=\"Latest release\" src=\"https://img.shields.io/github/v/release/finor-a/inventory-plus-ffxiv-dalamud?label=release&amp;color=32cbbb&amp;labelColor=15283a\"></a>\n  <a href=\"https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases\"><img alt=\"Plugin ZIP downloads\" src=\"https://img.shields.io/github/downloads/finor-a/inventory-plus-ffxiv-dalamud/InventoryPlus.zip?displayAssetName=false&amp;label=downloads&amp;color=32cbbb&amp;labelColor=15283a\"></a>\n  <a href=\"https://github.com/finor-a/inventory-plus-ffxiv-dalamud/actions/workflows/release.yml\"><img alt=\"Build and test\" src=\"https://img.shields.io/github/actions/workflow/status/finor-a/inventory-plus-ffxiv-dalamud/release.yml?branch=master&amp;label=build&amp;labelColor=15283a\"></a>\n  <a href=\"https://dalamud.dev/\"><img alt=\"Dalamud API 15\" src=\"https://img.shields.io/badge/Dalamud-API%2015-80b9ff?labelColor=15283a\"></a>\n  <a href=\"https://github.com/finor-a/inventory-plus-ffxiv-dalamud/stargazers\"><img alt=\"GitHub stars\" src=\"https://img.shields.io/github/stars/finor-a/inventory-plus-ffxiv-dalamud?label=stars&amp;color=f3bf63&amp;labelColor=15283a\"></a>\n</p>\n\n<p align=\"center\">\n  <a href=\"#install\"><strong>Install</strong></a> ·\n  <a href=\"#market-value\">Market value</a> ·\n  <a href=\"#inventory-tools\">Inventory tools</a> ·\n  <a href=\"#shortcuts\">Shortcuts</a> ·\n  <a href=\"#faq\">FAQ</a> ·\n  <a href=\"https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases\">Releases</a>\n</p>\n\n**InventoryPlus** is a Dalamud plugin for FINAL FANTASY XIV on Windows x64. Find the most valuable stacks in your bags, click a price to highlight the exact stack in your inventory, and sort each bag without mixing its contents with the next one.\n\n## Install\n\nCopy this repository URL.\n\n```text\nhttps://raw.githubusercontent.com/finor-a/inventory-plus-ffxiv-dalamud/master/repo.json\n```\n\n1. In FFXIV, type `/xlsettings` and open **Experimental → Custom Plugin Repositories**.\n2. Paste the URL, click **+**, enable the entry and save.\n3. Type `/xlplugins`, search for **InventoryPlus** and click **Install**. Open your bags and type `/invplus`.\n\n> [!IMPORTANT]\n> **Live actions** starts off. Keep it off while you check your first selection. Sales and discards have no undo. This is an independent third-party plugin. [Square Enix prohibits third-party tools](https://na.finalfantasyxiv.com/lodestone/topics/detail/36c4d699763603fadd2e61482b0c5d56cb2e4547) and may take action against accounts that use them.\n\n## Market value\n\n**How much gil is in your bags?** Open `/invplus market` and sort by stack value. A pile of common materials can be worth more than a single rare item.\n\n![Market value sorted by stack total, with selected rows highlighted in teal](docs/images/Market.png)\n\n*The screenshots on this page show the plugin running with simulated inventories and prices.*\n\n- **Read the price.** In the first row above, 12 HQ Black Stars at 19,300 gil each give a stack estimate of **231,600 gil**. The number in parentheses is the stack total.\n- **Find the stack.** Click anywhere on a row to mark it. Hover over the item name for its page and position. Click again to unmark it.\n- **Compare inventories.** At a summoning bell, choose **My bags**, **Retainer** or **Both**. In the combined list, **B** marks your bags and **R** marks the open retainer.\n- **Narrow the list.** Search by item name, category or ID. The search subtotal appears alongside the full estimate.\n\n[Universalis](https://universalis.app/) supplies the lowest reported home-world listing for each quality. Estimates are before tax. Only eligible stacks with a known price count. Prices can be stale, and a listing does not guarantee a sale.\n\n## Inventory tools\n\n### Select stacks and manage retainers\n\nUse **Ctrl + click** to pick individual stacks, **Shift + click** to extend a range, or drag a rectangle in **Select mode**. Marks stay in place when you change the search. Check **Selected** for the complete list before confirming anything.\n\n![Selected stacks from both inventories, with transfer and NPC sale controls in preview mode](docs/images/Panel.png)\n\n| Where you are | What you can do |\n| --- | --- |\n| Your inventory | Review full stacks for discard |\n| Regular gil shop | Sell selected stacks to the vendor |\n| Summoning bell → Entrust or withdraw items | Entrust, retrieve or use **Have Retainer Sell Items** at NPC prices |\n\n**Retainer sales pay NPC prices.** InventoryPlus does not create Market Board listings.\n\n### Sort without mixing bags\n\nRun the game's **Sort** first. Then choose **Sort bags → Each bag → Quantity → Descending** to put the largest stacks first within each bag. Empty slots stay where they are. **Separate blocks** also keeps groups divided by gaps.\n\n<details>\n<summary><strong>See the four-bag sort preview</strong></summary>\n\n![Quantity sort preview for four separate bags](docs/images/Sort.png)\n\nHover over a preview row to inspect the proposed order. **All bags together** uses the game's native sort and can mix groups. With **Live actions** on, the sort button starts immediately.\n\n</details>\n\n### Protect items and review batches\n\nRight-click an item to lock every copy of that type, including HQ and NQ. Locks block sales, discards and transfers in InventoryPlus. You can still sort locked items.\n\n<details>\n<summary><strong>See protection settings and discard confirmation</strong></summary>\n\n![Protection tab with HQ, equipment and rarity protections enabled](docs/images/Protection.png)\n\nThe default 10,000 gil cap uses the **whole stack's base NPC value**. A low NPC value can still hide an expensive Market Board item.\n\n![Discard review showing a unique item and the required confirmation checkbox](docs/images/Discard.png)\n\nUnique items are protected from sale. Discarding eligible unique items requires a separate opt-in. Confirm the item names, quantities and source before proceeding.\n\n</details>\n\n## Shortcuts\n\n| Command or gesture | Action |\n| --- | --- |\n| `/invplus` or **Select +** | Open the toolbar with your bags open |\n| `/invplus market` | Open the price list |\n| `/invplus stop` | Cancel pending requests. Anything already sent can still complete |\n| **Ctrl + click** | Toggle one stack |\n| **Shift + click** | Add a range in display order |\n| **Ctrl + A** | Add matching stacks across pages of the inventory under the pointer |\n| **Click or drag** in Select mode | Mark a stack or a rectangle of stacks |\n| **Right-click** with Select mode off | Mark a stack or lock an item type |\n\n## FAQ\n\n<details>\n<summary><strong>Is InventoryPlus free? How do I update it?</strong></summary>\n\nYes. Leave the custom repository enabled and use the update option in `/xlplugins`. The repository address stays the same across releases. Disable any development copy before installing a release.\n\n</details>\n\n<details>\n<summary><strong>Why is a stack missing from Market value?</strong></summary>\n\nBound items, prohibited items and stacks without a listing price for their quality are excluded. The estimate covers your four regular bags and optionally the currently open retainer. It excludes other retainers, saddlebags, the Armoury Chest and separate crystal storage.\n\n</details>\n\n<details>\n<summary><strong>What does Universalis receive?</strong></summary>\n\nOpening Market value sends the home world ID and distinct eligible item IDs to Universalis. Requests omit character and retainer names, character IDs, stack quantities and quality. Universalis can see your IP address. Prices are cached in memory for five minutes. Hover over a price to see the last world upload time when available.\n\n</details>\n\n<details>\n<summary><strong>Why is an item missing its highlight?</strong></summary>\n\nThe plugin needs to match the visible grid to the current inventory order. Open the correct page and wait for sorting to finish. If two pages look identical or the grid cannot be matched, turn off **Select mode** and right-click a stack to mark it. Keep live actions off if any item differs from the preview.\n\n</details>\n\n<details>\n<summary><strong>Does it change game files?</strong></summary>\n\nDalamud loads the plugin separately from the game files. Live actions can change your actual inventory. Read the [usage and protection guide](docs/GUIDE.md) before enabling them.\n\n</details>\n\n## Feedback and roadmap\n\n[Report a bug](https://github.com/finor-a/inventory-plus-ffxiv-dalamud/issues/new?title=%5BBug%5D%20) · [Suggest a feature](https://github.com/finor-a/inventory-plus-ffxiv-dalamud/issues/new?title=%5BIdea%5D%20) · [Browse issues](https://github.com/finor-a/inventory-plus-ffxiv-dalamud/issues)\n\nFor a bug report, include your plugin version, inventory layout, steps to reproduce and what you expected. Remove names and personal details from screenshots or logs.\n\nIdeas under consideration include duplicate detection across retainers, saved sort presets, inventory value history and a warning before selling a stack with a high market value. Tell us which would help you most and how you would use it.\n\n<details>\n<summary><strong>Building and testing locally</strong></summary>\n\nUse Windows x64, PowerShell 7.2+, the .NET 10 SDK and Dalamud API 15. Set `DALAMUD_HOME` to the folder containing `Dalamud.dll` and `cimgui.dll` if you use a custom SDK location.\n\n```powershell\n./scripts/Build.ps1 -Repository finor-a/inventory-plus-ffxiv-dalamud\n```\n\nThe script runs the logic and offscreen UI tests and builds the release files in `dist/`. These tests use simulated data and cannot verify live game callbacks. Pushes and pull requests run the checks. Publishing requires a manual workflow run on the default branch.\n\n</details>\n\nBuilt with [Dalamud](https://github.com/goatcorp/Dalamud), [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs) and [Universalis](https://universalis.app/). Developed with AI assistance. InventoryPlus is independent of Square Enix and the Dalamud team.",
+      "title": "inventory-plus-ffxiv-dalamud",
+      "url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud"
+    }
+  },
+  "projection": {
+    "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+    "contractRevision": "projection-contract-v1-f507480528a1e6af",
+    "outputs": {
+      "automation": {
+        "recordDigest": "677a532635acb2a8a3e78aaee89ce131d6eca0c93f4dd0175ea773868960627e",
+        "records": 2
+      },
+      "behaviorConsistency": {
+        "recordDigest": "cf0f33af401268ccc675b771f524a4bdccdb7c2f89fb88b25fea3ecf3ea626d8",
+        "records": 1
+      },
+      "capabilityIds": {
+        "recordDigest": "e37776e0fc96556a427c38918d54ff8a93d6882272ebfc6dc6000b03ff6d8195",
+        "records": 7
+      },
+      "findings": {
+        "backingDataset": "findings",
+        "recordDigest": "c80c0861ba64b5836c1eb7c49260e84e2f71f631d92d414abe36adbb34aa20c8",
+        "records": 13
+      }
+    },
+    "projectionRevision": "projection-v1-4a2803be4a38d234",
+    "recursiveInputsForbidden": [
+      "findings",
+      "permissionCandidates",
+      "automationCapabilities",
+      "behaviorConsistency"
+    ],
+    "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+    "schema": "omega.sigmascope.projection-contract.v1"
+  },
+  "scan": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+    "artifact_url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+    "assembly_version": "0.4.0.0",
+    "capabilities_json": [
+      "Endpoint: github.com",
+      "Endpoint: universalis.app",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Inventory UI/control",
+      "Network access"
+    ],
+    "caution_count": 3,
+    "critical_count": 0,
+    "error": "",
+    "high_count": 0,
+    "highest_severity": "caution",
+    "informational_count": 10,
+    "plugin_id": 1749,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-2f9236769e89c0aa",
+      "artifactBytes": 58399,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "0.4.0.0",
+        "artifactBytes": 58399,
+        "artifactSha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+        "catalogAssemblyVersion": "0.4.0.0",
+        "manifestInternalName": "InventoryPlus",
+        "manifestPath": "InventoryPlus.json",
+        "manifestRepositoryUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1494756280/81505e20-a1bf-47dd-a969-48f0b9439483?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-24T04%3A16%3A42Z&rscd=attachment%3B+filename%3DInventoryPlus.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-24T03%3A16%3A22Z&ske=2026-12-24T04%3A16%3A42Z&sks=b&skv=2018-11-09&sig=B0f%2F%2BukBFSaNGXXO4LV0EDKuzCc7utodzY7AmDlBklM%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODA4MzQwMywibmJmIjoxNzk4MDgzMTAzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.YYmRnKVrmLLfbq335zwTLeBTMgGHl0TiUcDrY2nY9vU&response-content-disposition=attachment%3B%20filename%3DInventoryPlus.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": true
+          },
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.inventory_control",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Inventory UI/control",
+            "reachable": true
+          }
+        ],
+        "level": "ui-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.inventory_control",
+            "label": "Inventory UI/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "universalis.app",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "universalis.app",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 7,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 7,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Endpoint: github.com",
+        "Endpoint: universalis.app",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Inventory UI/control",
+        "Network access"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "game.memory.read",
+        "game.ui.callback",
+        "game.ui.inventory_control",
+        "network.http",
+        "network.outbound"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 3,
+        "critical": 0,
+        "high": 0,
+        "informational": 10
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "caution",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 16,
+          "exactVersionObservedCount": 16,
+          "families": {
+            "managed-assembly": 16
+          },
+          "fingerprint": "342c50fd4922ce5a2f7b533e9c7f61ef7c20885b179d9529fa4bbc5b182f3256",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 0,
+            "platformLibrary": 0
+          },
+          "nativeRelationships": [],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 1,
+            "observed": 15
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 16,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 1,
+            "observed": 15,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 16
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 9,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 8,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 8,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "universalis.app",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 9,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/icon.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image1.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image2.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image3.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image4.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/finor-a/<redacted>/releases/download/v0.4.0/image5.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "universalis.app",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "FFXIV market data",
+            "url": "https://universalis.app/api/v2/aggregated/"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+        "internalName": "InventoryPlus",
+        "manifestVersion": "0.4.0.0",
+        "observationId": 134257,
+        "observationKey": "manifest-86a5a7e26675d23dcf671772934b",
+        "repositoryUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 82983
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 1,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 3,
+        "uncompressedBytes": 131028
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-2f9236769e89c0aa",
+        "attemptId": "attempt-v2-1da4bfd323983c96",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-86c3a96268b95a45",
+        "definitionsRevision": "defs-v1-935ee91d258c61a2",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-82983",
+        "queueSeedRevision": "queue-seed-v2-ac45d9fcb571d06b9afe",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-96a5a342303b09ae",
+        "targetFingerprint": "artifact-target-v2-d17c730c0a023c5519e0",
+        "variantId": 82983,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2026-12-24T03:31:43Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "b05abc9da6cf275499bca709ee304d06f637a0391d9b6b47979b44b09ccee2f2",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/finor-a/inventory-plus-ffxiv-dalamud"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 7,
+    "scanned_at_utc": "2026-12-24T03:31:43Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_id": 34,
+    "source_repository": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 82983
+  },
+  "schema": "omega.security-evidence.variant.v2",
+  "source": {
+    "content_sha256": "83bd362b22f0f42f291b6c05b1fb8d906326f895c707bec7ac0916f2cee1b951",
+    "curated_id": "williamw1979-ffxiv",
+    "description": "Community mirror/aggregate that overlaps the primary Puni.sh catalog; enabled so Omega can expose explicit source choice without repeated startup downloads.",
+    "discovered_by": "curated-sources.json",
+    "enabled_by_default": 1,
+    "etag": "\"2fb7a6609b225cb222bea6686a26d84df50322b97beb390860fdaaa77f810e37\"",
+    "highest_api": 15,
+    "integrate_with_dalamud": 0,
+    "is_official": 0,
+    "kind": "aggregator",
+    "last_checked_utc": "2026-12-24T03:16:59Z",
+    "last_error": "",
+    "last_modified": "",
+    "last_success_utc": "2026-12-24T03:16:59Z",
+    "name": "WilliamW1979 FFXIV mirror",
+    "plugin_count": 475,
+    "provider": "WilliamW1979 FFXIV mirror",
+    "source_id": 34,
+    "source_repo_url": "",
+    "url": "https://raw.githubusercontent.com/WilliamW1979/FFXIV/main/repository.json"
+  },
+  "sourceId": 34,
+  "variant": {
+    "active": 1,
+    "applicable_version": "any",
+    "assembly_version": "0.4.0.0",
+    "author": "InventoryPlus",
+    "authors_json": [
+      "InventoryPlus"
+    ],
+    "category_tags_json": [],
+    "changelog": "",
+    "dalamud_api_level": 15,
+    "description": "Open your bags or Armoury Chest and type /invplus. Sort gear by item level and review marked items before discarding. Transfers and NPC sales are available in bags. Preview is on by default. Open Market value or use /invplus market for home-world estimates via Universalis. This sends world and item IDs to Universalis.",
+    "dip17_channel": "",
+    "download_count": 0,
+    "download_link_install": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+    "download_link_testing": "",
+    "download_link_update": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+    "first_seen_utc": "2026-12-22T09:45:28Z",
+    "icon_url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/icon.png",
+    "image_urls_json": [
+      "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image1.png",
+      "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image2.png",
+      "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image3.png",
+      "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image4.png",
+      "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image5.png"
+    ],
+    "is_hide": 0,
+    "is_testing_exclusive": 0,
+    "last_seen_utc": "2026-12-24T03:16:59Z",
+    "last_update": 1797882874,
+    "minimum_dalamud_version": null,
+    "name": "InventoryPlus",
+    "plugin_id": 1749,
+    "punchline": "Sort bags and Armoury gear, review stacks and check market prices.",
+    "raw_manifest_json": {
+      "AcceptsFeedback": false,
+      "ApplicableVersion": "any",
+      "AssemblyVersion": "0.4.0.0",
+      "Author": "InventoryPlus",
+      "CanUnloadAsync": false,
+      "DalamudApiLevel": 15,
+      "Description": "Open your bags or Armoury Chest and type /invplus. Sort gear by item level and review marked items before discarding. Transfers and NPC sales are available in bags. Preview is on by default. Open Market value or use /invplus market for home-world estimates via Universalis. This sends world and item IDs to Universalis.",
+      "DownloadLinkInstall": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+      "DownloadLinkUpdate": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/InventoryPlus.zip",
+      "IconUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/icon.png",
+      "ImageUrls": [
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image1.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image2.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image3.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image4.png",
+        "https://github.com/finor-a/inventory-plus-ffxiv-dalamud/releases/download/v0.4.0/image5.png"
+      ],
+      "InternalName": "InventoryPlus",
+      "IsHide": false,
+      "IsTestingExclusive": false,
+      "LastUpdate": "1797882874",
+      "LoadPriority": 0,
+      "LoadRequiredState": 0,
+      "LoadSync": false,
+      "Name": "InventoryPlus",
+      "Punchline": "Sort bags and Armoury gear, review stacks and check market prices.",
+      "RepoUrl": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+      "SourceRepo": "https://raw.githubusercontent.com/NexusFFXIV/DalamudRepo/main/all-repo.json",
+      "Tags": [
+        "inventory",
+        "retainer",
+        "sorting",
+        "armoury",
+        "market",
+        "universalis"
+      ]
+    },
+    "repo_url": "https://github.com/finor-a/inventory-plus-ffxiv-dalamud",
+    "source_entry_key": "inventoryplus|0.4.0.0|15|0|292",
+    "source_id": 34,
+    "tags_json": [
+      "inventory",
+      "retainer",
+      "sorting",
+      "armoury",
+      "market",
+      "universalis"
+    ],
+    "testing_assembly_version": null,
+    "testing_dalamud_api_level": null,
+    "variant_id": 82983
+  },
+  "variantId": 82983
+}

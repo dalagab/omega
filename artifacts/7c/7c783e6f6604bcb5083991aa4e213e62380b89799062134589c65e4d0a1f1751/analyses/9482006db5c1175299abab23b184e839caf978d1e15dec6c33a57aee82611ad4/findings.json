@@ -1,0 +1,149 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:MogDub.dll: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginCommandService.BuildFallbackLookup+0x8d: call System.Runtime.Loader.AssemblyLoadContext.get_All: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginCommandService.BuildFallbackLookup+0xa9: call System.Runtime.Loader.AssemblyLoadContext.get_Default: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginCommandService.BuildFallbackLookup+0xb8: callvirt System.Runtime.Loader.AssemblyLoadContext.get_Assemblies: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginCommandService.TryResolveByFallback+0x38: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginCommandService.TryResolveByFallback+0x42: call System.Runtime.Loader.AssemblyLoadContext.get_Default: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginContextTracker.TryGetPluginAssemblyPath+0x1f7: call System.Runtime.Loader.AssemblyLoadContext.get_All: AssemblyLoadContext",
+      "il:MogDub.dll:MogDub.Core.PluginContextTracker.TryGetPluginAssemblyPath+0x20c: callvirt System.Runtime.Loader.AssemblyLoadContext.get_Assemblies: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:MogDub.dll: s://github.com/MeowZWR/MogDub",
+      "artifact:MogDub.dll: p://",
+      "artifact:MogDub.dll: s://",
+      "artifact:MogDub.dll: s://meowrs.com/https://github.com/MeowZWR/MogDub/releases/download/translations-latest/",
+      "artifact:MogDub.dll: s://github.com/MeowZWR/MogDub/releases/download/translations-latest/",
+      "artifact:MogDub.dll: \\\\)\\(\\?(?:<[^>]+>|:)?-?\\\\d\\+(?:[^)]*)\\)|(?<!\\\\)-?\\\\d\\+(?:\\(\\?:[.,]\\\\d\\+\\)\\?)?|(?<!\\\\)\\[0-9\\]\\+",
+      "artifact:MogDub.dll: \\\\)\\(\\?(?:<[^>]+>|:)?[^)]+\\)|(?<!\\\\)\\([^)]+\\)|(?<!\\\\)\\[[^\\]]+\\][+*]|(?<!\\\\)\\.\\+\\??|(?<!\\\\)\\.\\*\\??",
+      "artifact:MogDub.dll: \\\\([.*+?^${}()|\\[\\]\\\\"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:MogDub.dll: Dalamud.Hooking",
+      "metadata:MogDub.dll: HookFromAddress",
+      "il:MogDub.dll:MogDub.Core.ImGuiHookManager.InstallHook+0x70: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "artifact:MogDub.dll: Dalamud.Hooking",
+      "artifact:MogDub.dll: HookFromAddress"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:MogDub.dll: DllImportAttribute",
+      "metadata:Mono.Cecil.Pdb.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MogDub.dll: https://meowrs.com/https://github.com/MeowZWR/MogDub/releases/download/translations-latest/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.6d740843b2d5",
+    "severity": "caution",
+    "title": "Endpoint: meowrs.com"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:MogDub.dll: System.Diagnostics.Process",
+      "metadata:MogDub.dll: ProcessStartInfo",
+      "metadata:MogDub.dll: ShellExecute",
+      "metadata:MogDub.dll: Process.Start",
+      "il:MogDub.dll:MogDub.UI.MainWindow.SelectFileInExplorerOrOpenDesktop+0x8: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:MogDub.dll:MogDub.UI.MainWindow.SelectFileInExplorerOrOpenDesktop+0x8: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:MogDub.dll:MogDub.UI.MainWindow.SelectFileInExplorerOrOpenDesktop+0x13: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: System.Diagnostics.Process",
+      "il:MogDub.dll:MogDub.UI.MainWindow.SelectFileInExplorerOrOpenDesktop+0x13: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:MogDub.dll: FileStream",
+      "metadata:MogDub.dll: Directory.CreateDirectory",
+      "metadata:MogDub.dll: WriteAllBytes",
+      "metadata:MogDub.dll: File.Move",
+      "metadata:MogDub.dll: File.Delete",
+      "metadata:MogDub.dll: WriteAllText",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.TryWriteManifestCacheAtomically+0x1c: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.TryWriteManifestCacheAtomically+0x24: call System.IO.File.WriteAllBytes: WriteAllBytes"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MogDub.dll: https://github.com/MeowZWR/MogDub/releases/download/translations-latest/"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.2e6d1a4da6d2",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MogDub.dll: https://github.com/MeowZWR/MogDub"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.bc44c4fb63e9",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:MogDub.dll: System.Net.Http.HttpClient",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.CreateHttpClient+0x21: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.CreateHttpClient+0x2c: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.CreateHttpClient+0x32: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.CreateHttpClient+0x47: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:MogDub.dll:MogDub.Core.OnlineTranslationService.CreateHttpClient+0x61: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:MogDub.dll:<DownloadBytesAsync>d__40.MoveNext+0x5c: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

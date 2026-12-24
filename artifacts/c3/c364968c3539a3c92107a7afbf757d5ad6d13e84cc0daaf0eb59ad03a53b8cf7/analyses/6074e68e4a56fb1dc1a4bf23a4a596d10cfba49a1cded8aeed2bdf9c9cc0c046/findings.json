@@ -1,0 +1,55 @@
+[
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:Doorbell14.dll: SigScanner",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Available+0x8: callvirt Dalamud.Plugin.Services.ISigScanner.get_Module: SigScanner",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Available+0x25: callvirt Dalamud.Plugin.Services.ISigScanner.get_Module: SigScanner",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Describe+0x14: callvirt Dalamud.Plugin.Services.ISigScanner.get_Module: SigScanner",
+      "artifact:Doorbell14.dll: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:Doorbell14.dll: System.Diagnostics.Process",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Available+0xd: callvirt System.Diagnostics.ProcessModule.get_BaseAddress: System.Diagnostics.Process",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Available+0x2a: callvirt System.Diagnostics.ProcessModule.get_ModuleMemorySize: System.Diagnostics.Process",
+      "il:Doorbell14.dll:Doorbell14.Game.Chime.Describe+0x19: callvirt System.Diagnostics.ProcessModule.get_BaseAddress: System.Diagnostics.Process",
+      "artifact:Doorbell14.dll: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:Doorbell14.dll: Directory.CreateDirectory",
+      "metadata:Doorbell14.dll: WriteAllText",
+      "metadata:Doorbell14.dll: File.Move",
+      "metadata:Doorbell14.dll: File.Delete",
+      "metadata:Doorbell14.dll: WriteAllBytes",
+      "il:Doorbell14.dll:Doorbell14.Core.OpenStore.Save+0x6: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:Doorbell14.dll:Doorbell14.Core.OpenStore.Save+0x30: call System.IO.File.WriteAllText: WriteAllText",
+      "il:Doorbell14.dll:Doorbell14.Core.OpenStore.Save+0x37: call System.IO.File.Move: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  }
+]

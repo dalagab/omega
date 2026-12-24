@@ -1,0 +1,83 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:MarketSniper.dll: System.Diagnostics.Process",
+      "metadata:MarketSniper.dll: ProcessStartInfo",
+      "metadata:MarketSniper.dll: ShellExecute",
+      "metadata:MarketSniper.dll: Process.Start",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.OpenCacheDirectoryInExplorer+0x1a: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.OpenCacheDirectoryInExplorer+0x1a: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.OpenCacheDirectoryInExplorer+0x21: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: System.Diagnostics.Process",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.OpenCacheDirectoryInExplorer+0x21: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:MarketSniper.dll: Directory.CreateDirectory",
+      "metadata:MarketSniper.dll: WriteAllText",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.SaveHistoryToFile+0x14: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.SaveHistoryToFile+0x4a: call System.IO.File.WriteAllText: WriteAllText",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper.OpenCacheDirectoryInExplorer+0x14: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "artifact:MarketSniper.dll: WriteAllText"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MarketSniper.json: https://github.com/Snakerez/MarketSniper"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.1675afaf1ab0",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: Universalis (FFXIV market data). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MarketSniper.dll: https://universalis.app/api/v2/"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.48e0f530ab27",
+    "severity": "informational",
+    "title": "Endpoint: universalis.app"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:MarketSniper.dll: System.Net.Http.HttpClient",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper..ctor+0x1: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:MarketSniper.dll:MarketSniper.MarketSniper..ctor+0x137: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:MarketSniper.dll:<FetchComprehensiveDcPrices>d__55.MoveNext+0xba: callvirt System.Net.Http.HttpClient.GetStringAsync: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

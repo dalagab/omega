@@ -1,0 +1,787 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "metadata:Machina.FFXIV.dll: OpenProcess",
+      "metadata:Machina.FFXIV.dll: VirtualAllocEx",
+      "metadata:Machina.FFXIV.dll: WriteProcessMemory",
+      "il:Machina.FFXIV.dll:Machina.FFXIV.Deucalion.DeucalionInjector.InjectLibrary+0x58: call Machina.FFXIV.Deucalion.DeucalionInjector.OpenProcess -> kernel32.dll!OpenProcess: OpenProcess",
+      "il:Machina.FFXIV.dll:Machina.FFXIV.Deucalion.DeucalionInjector.InjectLibrary+0xf7: call Machina.FFXIV.Deucalion.DeucalionInjector.VirtualAllocEx -> kernel32.dll!VirtualAllocEx: VirtualAllocEx",
+      "il:Machina.FFXIV.dll:Machina.FFXIV.Deucalion.DeucalionInjector.InjectLibrary+0x161: call Machina.FFXIV.Deucalion.DeucalionInjector.WriteProcessMemory -> kernel32.dll!WriteProcessMemory: WriteProcessMemory",
+      "il:Machina.FFXIV.dll:Machina.FFXIV.Deucalion.DeucalionInjector.UpdateProcessDACL+0x13: call Machina.FFXIV.Deucalion.DeucalionInjector.OpenProcess -> kernel32.dll!OpenProcess: OpenProcess",
+      "artifact:Machina.FFXIV.dll: OpenProcess"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs commonly used to start execution in another process.",
+    "evidence_json": [
+      "metadata:Machina.FFXIV.dll: CreateRemoteThread",
+      "il:Machina.FFXIV.dll:Machina.FFXIV.Deucalion.DeucalionInjector.InjectLibrary+0x1ce: call Machina.FFXIV.Deucalion.DeucalionInjector.CreateRemoteThread -> kernel32.dll!CreateRemoteThread: CreateRemoteThread",
+      "artifact:Machina.FFXIV.dll: CreateRemoteThread"
+    ],
+    "rule_id": "memory.remote-thread",
+    "severity": "high",
+    "title": "Remote thread creation"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal private, loopback, or link-local IP endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Advanced Combat Tracker.dll: http://127.0.0.1:80/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.7e83c1a434f7",
+    "severity": "high",
+    "title": "Endpoint: 127.0.0.1"
+  },
+  {
+    "category": "process",
+    "description": "Contains indicators for invoking command shells or PowerShell.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: cmd.exe"
+    ],
+    "rule_id": "shell.powershell",
+    "severity": "high",
+    "title": "Shell or PowerShell invocation"
+  },
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+    "evidence_json": [
+      "il:Advanced Combat Tracker.dll:Advanced_Combat_Tracker.AttackType.get_ColCollection+0x36: callvirt StringDataCallback.Invoke",
+      "il:Advanced Combat Tracker.dll:Advanced_Combat_Tracker.AttackType.GetColumnByName+0x1c: callvirt StringDataCallback.Invoke",
+      "il:Advanced Combat Tracker.dll:Advanced_Combat_Tracker.CombatantData.get_ColCollection+0x36: callvirt StringDataCallback.Invoke",
+      "il:Advanced Combat Tracker.dll:Advanced_Combat_Tracker.CombatantData.GetColumnByName+0x1c: callvirt StringDataCallback.Invoke"
+    ],
+    "rule_id": "automation.game.ui.callback",
+    "severity": "caution",
+    "title": "Game UI callback/control"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:IINACTEx.dll: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.Plugin.LoadIActPluginV1+0x25: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.Plugin.LoadIActPluginV1+0x2b: callvirt System.Runtime.Loader.AssemblyLoadContext.LoadFromStream: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.TextToSpeechProvider..ctor+0x5b: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.TextToSpeechProvider..ctor+0x61: callvirt System.Runtime.Loader.AssemblyLoadContext.LoadFromStream: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.TextToSpeechProvider..ctor+0x8e: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.TextToSpeechProvider..ctor+0x94: callvirt System.Runtime.Loader.AssemblyLoadContext.LoadFromStream: AssemblyLoadContext",
+      "il:IINACTEx.dll:IINACT.TextToSpeechProvider..ctor+0xc2: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:Advanced Combat Tracker.dll: s://github.com/Latihas/IINACTEx",
+      "artifact:Advanced Combat Tracker.dll: p://connectionstrings.com/ can help you make a connection string for your specific SQL datasource.",
+      "artifact:Advanced Combat Tracker.dll: p://127.0.0.1:80/",
+      "artifact:EdgeTTS.dll: s://github.com/Latihas/EdgeTTS",
+      "artifact:EdgeTTS.dll: p://www.w3.org/2001/10/synthesis",
+      "artifact:EdgeTTS.dll: p://www.w3.org/2001/mstts",
+      "artifact:EdgeTTS.dll: n://jdiccldimpdaibmpdkjnbmckianbfold",
+      "artifact:EdgeTTS.dll: s://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:IINACTEx.dll: SigScanner",
+      "metadata:IINACTEx.dll: Dalamud.Hooking",
+      "metadata:IINACTEx.dll: HookFromAddress",
+      "il:IINACTEx.dll:IINACT.Plugin.InitAll+0x546: call IINACT.Plugin.get_SigScanner: SigScanner",
+      "il:IINACTEx.dll:IINACT.Plugin.InitAll+0x8a8: call IINACT.Plugin.get_SigScanner: SigScanner",
+      "il:IINACTEx.dll:IINACT.Plugin.get_SigScanner+0x5: callvirt IINACT.Plugin.get_sigScanner: SigScanner",
+      "il:IINACTEx.dll:IINACT.Network.MultiSigScanner..ctor+0x2c: call IINACT.Network.MultiSigScanner.SetupSearchSpace: SigScanner",
+      "il:IINACTEx.dll:IINACT.Network.MultiSigScanner..ctor+0x32: call IINACT.Network.MultiSigScanner.SetupCopy: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "network",
+    "description": "References APIs that can listen for inbound local/network connections.",
+    "evidence_json": [
+      "metadata:PostNamazu.dll: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x1: callvirt System.Net.HttpListenerContext.get_Request: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x6: callvirt System.Net.HttpListenerRequest.get_InputStream: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x28: callvirt System.Net.HttpListenerContext.get_Request: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x2d: callvirt System.Net.HttpListenerRequest.get_Url: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x4f: callvirt System.Net.HttpListenerContext.get_Response: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x58: callvirt System.Net.HttpListenerResponse.set_ContentLength64: HttpListener",
+      "il:PostNamazu.dll:PostNamazu.Common.HttpServer.DoAction+0x5e: callvirt System.Net.HttpListenerContext.get_Response: HttpListener"
+    ],
+    "rule_id": "local.listener",
+    "severity": "caution",
+    "title": "Local server/listener"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:ChineseConverter.dll: DllImportAttribute",
+      "metadata:ChineseConverter.dll: LoadLibrary",
+      "il:ChineseConverter.dll:ChineseConverter.NativeMethods.LoadLibrary+0xb: call ChineseConverter.NativeMethods.<LoadLibrary>g____PInvoke|1_0 -> KERNEL32.DLL!LoadLibrary: LoadLibrary",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine.TcscConvert+0x11: call ChineseConverter.NativeMethods.LoadLibrary: LoadLibrary",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine.TcscConvert+0x1c: call ChineseConverter.NativeMethods.LoadLibrary: LoadLibrary",
+      "artifact:ChineseConverter.dll: LoadLibrary",
+      "metadata:IINACTEx.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:IINACTEx.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Advanced Combat Tracker.dll: http://connectionstrings.com/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.1df4c6ca2c18",
+    "severity": "caution",
+    "title": "Endpoint: connectionstrings.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/radar/radar.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.201e2da856ee",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/raidboss/raidboss.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2a362edb921c",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/dps/xephero/xephero-cactbot.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.4c1d7d27085f",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/dps/rdmty/dps.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.5368d34d94a5",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/pullcounter/pullcounter.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.5b0f67fa8d7c",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: http://cactbot.diemoe.net/ui/config/config.html",
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/config/config.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.67f31852fdc0",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/eureka/eureka.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7a725eeaebf9",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/test/test.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7d1d6bd7a72a",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/fisher/fisher.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.81fe88daf8e7",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/jobs/jobs.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.8c00cae68f83",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: http://cactbot.diemoe.net/ui/oopsyraidsy/oopsyraidsy.html"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d958d9ecf7a7",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/oopsyraidsy/oopsyraidsy.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.0e6930248cf6",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://cactbot.diemoe.net/ui/raidboss/raidboss.html",
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/raidboss/raidboss.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.0ff76393b976",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://1824544011.cdn.123clouddisk.com/1824544011/<redacted>/UpdateManifest.xml"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.13076cf2497e",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.cdn.123clouddisk.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/dps/rdmty/dps.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.16be37319884",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://1824544011.cdn.123clouddisk.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.2e03673ee69e",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.cdn.123clouddisk.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://cdn.diemoe.net/files/ACT.DieMoe/Packs/FFXIV_ACT_Plugin/chinese.zip"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.371810416735",
+    "severity": "caution",
+    "title": "Endpoint: cdn.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/radar/radar.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.37762a494485",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/fisher/fisher.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.37d3fca3f03a",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://1824544011.v.123pan.cn/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.415aa9aca2dc",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.v.123pan.cn"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/jobs/jobs.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.500dc157f340",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://1824544011.cdn.123clouddisk.com/1824544011/<redacted>/RepositoryManifest.xml"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.518fa0d4d63b",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.cdn.123clouddisk.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:EdgeTTS.dll: https://api.msedgeservices.com/tts/cognitiveservices/voices/list"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.5debc3ef5349",
+    "severity": "caution",
+    "title": "Endpoint: api.msedgeservices.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://bsides.github.io/horizoverlay/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.695b4db99f17",
+    "severity": "caution",
+    "title": "Endpoint: bsides.github.io"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/config/config.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.6f97fbf28a83",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://docs.qq.com/doc/DTFZFZFF0dGh2eWhm"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.782a650c4ddd",
+    "severity": "caution",
+    "title": "Endpoint: docs.qq.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/test/test.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8abef20671fd",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/pullcounter/pullcounter.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8d9a7b729434",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SilverDasher.Core.dll: https://garlandtools.cn/silv/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8f1590889dc3",
+    "severity": "caution",
+    "title": "Endpoint: garlandtools.cn"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/dps/xephero/xephero-cactbot.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.8ff2bbd608b8",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://cdn.jsdelivr.net/gh/karashiiro/FFXIVOpcodes@latest/opcodes.min.json"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.a102773df191",
+    "severity": "caution",
+    "title": "Endpoint: cdn.jsdelivr.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:zh-CN.triglations.xml: https://1824544011.v.123pan.cn/1824544011/<redacted>/UpdateManifest.xml"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.c166eb2561c7",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.v.123pan.cn"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://assets.diemoe.net/OverlayPlugin/OverlayPlugin.Core/resources/opcodes.jsonc"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.ce1406e07f2a",
+    "severity": "caution",
+    "title": "Endpoint: assets.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SilverDasher.Core.dll: https://garlandtools.cn/silv/versions.json"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.d859f57be4fb",
+    "severity": "caution",
+    "title": "Endpoint: garlandtools.cn"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://1824544011.cdn.123clouddisk.com/1824544011/<redacted>"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.decd50652bd3",
+    "severity": "caution",
+    "title": "Endpoint: 1824544011.cdn.123clouddisk.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:FetchDependencies.dll: https://cdn.diemoe.net/files/ACT.DieMoe/Packs/FFXIV_ACT_Plugin/chinese.version"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.f422188b3f74",
+    "severity": "caution",
+    "title": "Endpoint: cdn.diemoe.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://cactbot.diemoe.net/ui/eureka/eureka.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.fa6768af8b57",
+    "severity": "caution",
+    "title": "Endpoint: cactbot.diemoe.net"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:EdgeTTS.dll: System.Net.Sockets",
+      "metadata:EdgeTTS.dll: Socket.Connect",
+      "il:EdgeTTS.dll:EdgeTTS.Network.EdgeTTSWebSocket.IsConnectionResetError+0x16: callvirt System.Net.Sockets.SocketException.get_SocketErrorCode: System.Net.Sockets",
+      "il:EdgeTTS.dll:EdgeTTS.Network.EdgeTTSWebSocket.IsConnectionResetError+0x2d: callvirt System.Net.Sockets.SocketException.get_SocketErrorCode: System.Net.Sockets",
+      "il:EdgeTTS.dll:<CreateWebSocketAsync>d__6.MoveNext+0x80: call System.Net.WebSockets.SystemClientWebSocket.ConnectAsync: Socket.Connect",
+      "artifact:EdgeTTS.dll: System.Net.Sockets",
+      "metadata:IINACTEx.dll: System.Net.Sockets",
+      "metadata:IINACTEx.dll: Socket.Connect"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:IINACTEx.dll: System.Diagnostics.Process",
+      "metadata:IINACTEx.dll: ProcessStartInfo",
+      "metadata:IINACTEx.dll: ShellExecute",
+      "metadata:IINACTEx.dll: Process.Start",
+      "il:IINACTEx.dll:IINACT.Windows.MainWindow.KillOccupiedProcessByPort+0x1e: call System.Diagnostics.Process.GetCurrentProcess: System.Diagnostics.Process",
+      "il:IINACTEx.dll:IINACT.Windows.MainWindow.KillOccupiedProcessByPort+0x27: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process",
+      "il:IINACTEx.dll:IINACT.Windows.MainWindow.KillOccupiedProcessByPort+0x73: newobj System.Diagnostics.Process..ctor: System.Diagnostics.Process",
+      "il:IINACTEx.dll:IINACT.Windows.MainWindow.KillOccupiedProcessByPort+0x7c: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "metadata:ChineseConverter.dll: Microsoft.Win32.Registry",
+      "metadata:ChineseConverter.dll: RegistryKey",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0xc: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0xc: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0x1b: callvirt Microsoft.Win32.RegistryKey.GetValue: Microsoft.Win32.Registry",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0x1b: callvirt Microsoft.Win32.RegistryKey.GetValue: RegistryKey",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0x31: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:ChineseConverter.dll:ChineseConverter.OfficeConversionEngine..cctor+0x31: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "privacy",
+    "description": "References APIs that can read or modify clipboard contents.",
+    "evidence_json": [
+      "metadata:PostNamazu.dll: System.Windows.Forms.Clipboard",
+      "il:PostNamazu.dll:PostNamazu.PostNamazuUi.CopyLog+0x95: call System.Windows.Forms.Clipboard.SetText: System.Windows.Forms.Clipboard",
+      "il:PostNamazu.dll:PostNamazu.PostNamazuUi.BtnWaymarksExport_Click+0x5: call System.Windows.Forms.Clipboard.SetText: System.Windows.Forms.Clipboard",
+      "il:PostNamazu.dll:PostNamazu.ImportWaymarksForm..ctor+0xb6: call System.Windows.Forms.Clipboard.GetText: System.Windows.Forms.Clipboard",
+      "metadata:Triggernometry.dll: System.Windows.Forms.Clipboard",
+      "il:Triggernometry.dll:Triggernometry.UI.CustomControls.ExpressionTextBox.ReplaceIncompleteLineBreaksInClipboard+0x0: call System.Windows.Forms.Clipboard.ContainsText: System.Windows.Forms.Clipboard",
+      "il:Triggernometry.dll:Triggernometry.UI.CustomControls.ExpressionTextBox.ReplaceIncompleteLineBreaksInClipboard+0x7: call System.Windows.Forms.Clipboard.GetText: System.Windows.Forms.Clipboard",
+      "il:Triggernometry.dll:Triggernometry.UI.CustomControls.ExpressionTextBox.ReplaceIncompleteLineBreaksInClipboard+0x4d: call System.Windows.Forms.Clipboard.SetText: System.Windows.Forms.Clipboard"
+    ],
+    "rule_id": "clipboard",
+    "severity": "informational",
+    "title": "Clipboard access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:Advanced Combat Tracker.dll: FileStream",
+      "il:Advanced Combat Tracker.dll:<WriteLogQueuesAsync>d__163.MoveNext+0x4d: newobj System.IO.FileStream..ctor: FileStream",
+      "il:Advanced Combat Tracker.dll:<WriteLogQueuesAsync>d__163.MoveNext+0x10c: newobj System.IO.FileStream..ctor: FileStream",
+      "il:Advanced Combat Tracker.dll:<WriteLogQueuesAsync>d__163.MoveNext+0x1cb: newobj System.IO.FileStream..ctor: FileStream",
+      "artifact:Advanced Combat Tracker.dll: FileStream",
+      "metadata:EdgeTTS.dll: Directory.CreateDirectory",
+      "metadata:EdgeTTS.dll: WriteAllBytes",
+      "metadata:EdgeTTS.dll: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal Discord community invite; this is not evidence of a network data transfer. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:OverlayPlugin.Core.dll: https://discord.gg/ahFKcmx"
+    ],
+    "rule_id": "network.endpoint.community-invite.0c1915b3a48a",
+    "severity": "informational",
+    "title": "Community invite: Discord"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal Discord community invite; this is not evidence of a network data transfer. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:zh-CN.triglations.xml: https://discord.gg/6f9MY55"
+    ],
+    "rule_id": "network.endpoint.community-invite.b879812b2a91",
+    "severity": "informational",
+    "title": "Community invite: Discord"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Triggernometry.dll: https://github.com/Latihas/Triggernometry"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.248f3e37be49",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://github.com/Latihas/TrnDevEnv"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.4ff0c2ea141c",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:EdgeTTS.dll: https://github.com/Latihas/EdgeTTS"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.5e414736f80d",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Unscrambler.dll: https://github.com/Latihas/unscrambler"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.6dc461ff3e2b",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.json: https://github.com/Latihas/IINACTEx"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.797f005c92ea",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://github.com/Latihas/cactbot/releases/latest/download/cactbot.zip"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.7a77a34963e5",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:CsvHelper.dll: https://github.com/JoshClose/CsvHelper"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.9e7c5825f68c",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:IINACTEx.dll: https://github.com/AtmoOmen/EdgeTTS"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.a55db0dcff7a",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Advanced Combat Tracker.dll: https://github.com/Latihas/IINACTEx",
+      "artifact:FetchDependencies.dll: https://github.com/Latihas/IINACTEx",
+      "artifact:IINACTEx.dll: https://github.com/Latihas/IINACTEx",
+      "artifact:OverlayPlugin.Common.dll: https://github.com/Latihas/IINACTEx"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.da6eb699fadd",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PostNamazu.dll: https://github.com/Latihas/PostNamazu",
+      "artifact:PostNamazu.OverlayHoster.dll: https://github.com/Latihas/PostNamazu",
+      "artifact:PostNamazu.TriggerHoster.dll: https://github.com/Latihas/PostNamazu"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f9a799f9c1c2",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:FetchDependencies.dll: https://api.github.com/repos/ravahn/FFXIV_ACT_Plugin/releases/latest"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.fdc98ab34ab3",
+    "severity": "informational",
+    "title": "Endpoint: api.github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:EdgeTTS.dll: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x0: newobj System.Net.Http.HttpClientHandler..ctor: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x7: callvirt System.Net.Http.HttpClientHandler.set_AutomaticDecompression: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0xc: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x1a: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:<FetchAsync>d__3.MoveNext+0xa9: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient",
+      "metadata:FetchDependencies.dll: System.Net.Http.HttpClient",
+      "il:FetchDependencies.dll:FetchDependencies.FetchDependencies.GetFfxivPlugin+0x6e: call FetchDependencies.FetchDependencies.DownloadFile: DownloadFile"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains native-library payloads in addition to managed plugin files.",
+    "evidence_json": [
+      "SafeMemoryReader.dll",
+      "SilverDasher.Weaver.dll"
+    ],
+    "rule_id": "package.native-library",
+    "severity": "informational",
+    "title": "Bundled native libraries"
+  }
+]

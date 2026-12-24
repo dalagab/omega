@@ -1,0 +1,389 @@
+[
+  {
+    "category": "network-endpoint",
+    "description": "Literal private or loopback endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:DamageMeter.dll: http://localhost:17778/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.afeb054aa776",
+    "severity": "high",
+    "title": "Endpoint: localhost"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:DamageMeter.dll: s://github.com/Sansflaire/DamageMeter",
+      "artifact:DamageMeter.dll: p://localhost:17778/",
+      "artifact:libSkiaSharp.dll: p://www.iec.ch",
+      "artifact:libSkiaSharp.dll: p://ns.adobe.com/xap/1.0/",
+      "artifact:libSkiaSharp.dll: p://www.w3.org/1999/02/22-rdf-syntax-ns#",
+      "artifact:libSkiaSharp.dll: p://purl.org/dc/elements/1.1/",
+      "artifact:libSkiaSharp.dll: p://ns.adobe.com/xap/1.0/mm/",
+      "artifact:libSkiaSharp.dll: p://ns.adobe.com/pdf/1.3/"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:DamageMeter.dll: Dalamud.Hooking",
+      "metadata:DamageMeter.dll: HookFromAddress",
+      "il:DamageMeter.dll:DamageMeter.CombatTracker..ctor+0x239: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:DamageMeter.dll:DamageMeter.CombatTracker..ctor+0x269: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:DamageMeter.dll:DamageMeter.CombatTracker..ctor+0x2d4: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "artifact:DamageMeter.dll: Dalamud.Hooking",
+      "artifact:DamageMeter.dll: HookFromAddress"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "network",
+    "description": "References APIs that can listen for inbound local/network connections.",
+    "evidence_json": [
+      "metadata:DamageMeter.dll: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi..ctor+0x1: newobj System.Net.HttpListener..ctor: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi..ctor+0x1e: callvirt System.Net.HttpListener.get_Prefixes: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi..ctor+0x28: callvirt System.Net.HttpListenerPrefixCollection.Add: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi..ctor+0x33: callvirt System.Net.HttpListener.Start: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi.Dispose+0xf: callvirt System.Net.HttpListener.Stop: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi.Loop+0x9: callvirt System.Net.HttpListener.GetContext: HttpListener",
+      "il:DamageMeter.dll:DamageMeter.StatusApi.Handle+0x1: callvirt System.Net.HttpListenerContext.get_Request: HttpListener"
+    ],
+    "rule_id": "local.listener",
+    "severity": "caution",
+    "title": "Local server/listener"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "native-pe:libSkiaSharp.dll: import KERNEL32.dll!GetProcAddress: GetProcAddress",
+      "native-pe:libSkiaSharp.dll: import KERNEL32.dll!LoadLibraryA: LoadLibrary",
+      "native-pe:libSkiaSharp.dll: import KERNEL32.dll!LoadLibraryExW: LoadLibrary",
+      "native-pe:libSkiaSharp.dll: import KERNEL32.dll!LoadLibraryW: LoadLibrary",
+      "artifact:libSkiaSharp.dll: LoadLibrary",
+      "artifact:libSkiaSharp.dll: GetProcAddress",
+      "metadata:SkiaSharp.dll: DllImportAttribute",
+      "metadata:SkiaSharp.dll: LoadLibrary"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://crl.apple.com/timestamp.crl0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.172eac4f271a",
+    "severity": "caution",
+    "title": "Endpoint: crl.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.w3.org/XML/1998/namespace",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.w3.org/XML/1998/namespace",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.w3.org/XML/1998/namespace",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.w3.org/XML/1998/namespace"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2a69784840b2",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://ocsp.apple.com/ocsp03-devid080"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3325a2fcd92f",
+    "severity": "caution",
+    "title": "Endpoint: ocsp.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.w3.org/1999/02/22-rdf-syntax-ns",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.w3.org/1999/02/22-rdf-syntax-ns",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.w3.org/1999/02/22-rdf-syntax-ns",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.w3.org/1999/02/22-rdf-syntax-ns"
+    ],
+    "rule_id": "network.endpoint.insecure-http.34bcbe325c18",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://purl.org/dc/elements/1.1/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://purl.org/dc/elements/1.1/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://purl.org/dc/elements/1.1/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://purl.org/dc/elements/1.1/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.481f09356511",
+    "severity": "caution",
+    "title": "Endpoint: purl.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.apple.com/DTDs/PropertyList-1.0.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.4b2ae39f091a",
+    "severity": "caution",
+    "title": "Endpoint: www.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/mm/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://ns.adobe.com/xap/1.0/mm/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/mm/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/mm/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.5d1a28a44b4d",
+    "severity": "caution",
+    "title": "Endpoint: ns.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://crl.apple.com/root.crl0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.60ec8712250f",
+    "severity": "caution",
+    "title": "Endpoint: crl.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.iec.ch/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.iec.ch/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.iec.ch/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.iec.ch/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.69126546e9c9",
+    "severity": "caution",
+    "title": "Endpoint: www.iec.ch"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.aiim.org/pdfa/ns/id/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.aiim.org/pdfa/ns/id/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.aiim.org/pdfa/ns/id/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.aiim.org/pdfa/ns/id/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.6b2c1f0af999",
+    "severity": "caution",
+    "title": "Endpoint: www.aiim.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.w3.org/2000/svg",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.w3.org/2000/svg",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.w3.org/2000/svg",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.w3.org/2000/svg"
+    ],
+    "rule_id": "network.endpoint.insecure-http.75aa47264e79",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.microsoft.com0/",
+      "artifact:SkiaSharp.dll: http://www.microsoft.com0/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.microsoft.com0/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.microsoft.com0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7b602439ebe0",
+    "severity": "caution",
+    "title": "Endpoint: www.microsoft.com0"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://scripts.sil.org/OFL"
+    ],
+    "rule_id": "network.endpoint.insecure-http.9b1d00aaae2e",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.w3.org/1999/xlink",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.w3.org/1999/xlink",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.w3.org/1999/xlink",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.w3.org/1999/xlink"
+    ],
+    "rule_id": "network.endpoint.insecure-http.adb18f0f3741",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.apple.com/appleca0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.af62509be132",
+    "severity": "caution",
+    "title": "Endpoint: www.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://ns.adobe.com/xap/1.0/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://ns.adobe.com/xap/1.0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.b62b8586efc3",
+    "severity": "caution",
+    "title": "Endpoint: ns.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.apple.com/certificateauthority0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.b79ec9e5c769",
+    "severity": "caution",
+    "title": "Endpoint: www.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://ns.adobe.com/pdf/1.3/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://ns.adobe.com/pdf/1.3/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://ns.adobe.com/pdf/1.3/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://ns.adobe.com/pdf/1.3/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.bd44c55690bc",
+    "severity": "caution",
+    "title": "Endpoint: ns.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.w3.org/2000/xmlns/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.w3.org/2000/xmlns/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.w3.org/2000/xmlns/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.w3.org/2000/xmlns/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d06315e1b027",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:libSkiaSharp.dll: http://www.color.org/",
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: http://www.color.org/",
+      "artifact:runtimes\\win-arm64\\native\\libSkiaSharp.dll: http://www.color.org/",
+      "artifact:runtimes\\win-x64\\native\\libSkiaSharp.dll: http://www.color.org/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d0bb611b3695",
+    "severity": "caution",
+    "title": "Endpoint: www.color.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\osx\\native\\libSkiaSharp.dylib: https://www.apple.com/appleca/0"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.004c6e4dff86",
+    "severity": "caution",
+    "title": "Endpoint: www.apple.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SkiaSharp.dll: https://go.microsoft.com/fwlink/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.b2a093ba178f",
+    "severity": "caution",
+    "title": "Endpoint: go.microsoft.com"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:DamageMeter.dll: FileStream",
+      "metadata:DamageMeter.dll: Directory.CreateDirectory",
+      "metadata:DamageMeter.dll: File.Move",
+      "metadata:DamageMeter.dll: WriteAllText",
+      "il:DamageMeter.dll:DamageMeter.CombatLog..ctor+0x3e: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:DamageMeter.dll:DamageMeter.CombatLog..ctor+0x4a: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:DamageMeter.dll:DamageMeter.CombatLog.KeepLog+0x96: call System.IO.File.Move: File.Move",
+      "il:DamageMeter.dll:DamageMeter.CombatLog.StartSession+0x4b: newobj System.IO.FileStream..ctor: FileStream"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:DamageMeter.dll: https://github.com/Sansflaire/DamageMeter"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.1c0437e69dbb",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:DamageMeter.json: https://github.com/Sansflaire/DamageMeter"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.27c76d7f3ce5",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains native-library payloads in addition to managed plugin files.",
+    "evidence_json": [
+      "libSkiaSharp.dll",
+      "runtimes\\osx\\native\\libSkiaSharp.dylib",
+      "runtimes\\win-arm64\\native\\libSkiaSharp.dll",
+      "runtimes\\win-x64\\native\\libSkiaSharp.dll",
+      "runtimes\\win-x86\\native\\libSkiaSharp.dll"
+    ],
+    "rule_id": "package.native-library",
+    "severity": "informational",
+    "title": "Bundled native libraries"
+  }
+]

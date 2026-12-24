@@ -1,0 +1,164 @@
+[
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for character movement control. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+    "evidence_json": [
+      "il:SentinelCore.dll:SentinelCore.Navigation.NavigationCoordinator.StopOwned+0x10: callvirt SentinelCore.Navigation.INavigationAdapter.Stop"
+    ],
+    "rule_id": "automation.game.character.move",
+    "severity": "high",
+    "title": "Character movement control"
+  },
+  {
+    "category": "compound",
+    "description": "The artifact references credential/protected-data APIs and network APIs. This is not proof of credential collection, but it warrants manual review.",
+    "evidence_json": [],
+    "rule_id": "compound.credential-network",
+    "severity": "high",
+    "title": "Credential APIs plus network access"
+  },
+  {
+    "category": "privacy",
+    "description": "References credential-manager, protected-data, or password-vault APIs. This is capability evidence, not proof of credential collection.",
+    "evidence_json": [
+      "metadata:SentinelDuo.dll: CryptUnprotectData",
+      "il:SentinelDuo.dll:SentinelDuo.LiveVault.Transform+0xcc: call SentinelDuo.LiveVault.CryptUnprotectData -> crypt32.dll!CryptUnprotectData: CryptUnprotectData",
+      "artifact:SentinelDuo.dll: CryptUnprotectData"
+    ],
+    "rule_id": "credential.api",
+    "severity": "high",
+    "title": "Credential or protected-data access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:SentinelCore.UI.dll: s://github.com/MarshalTitan/SentinelCore",
+      "artifact:SentinelCore.UI.dll: p://scripts.sil.org/OFL",
+      "artifact:SentinelCore.UI.dll: p://scripts.sil.org/OFLCopyright (c) 2010-2011 by tyPoland Lukasz Dziedzic (http://www.typoland.com/) with Reserved Font Name",
+      "artifact:SentinelCore.UI.dll: p://scripts.sil.org/OFL).http://www.typoland.com/designers/Lukasz_Dziedzic/http://www.typoland.com/Lato is a sanserif typeface family designed in the Summer 2010 by Warsaw-based designer Lukasz Dziedzic ("
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:SentinelDuo.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelCore.UI.dll: http://www.typoland.com/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2663d14837db",
+    "severity": "caution",
+    "title": "Endpoint: www.typoland.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelCore.UI.dll: http://scripts.sil.org/OFL).http://www.typoland.com/designers/Lukasz_Dziedzic/http://www.typoland.com/Lato"
+    ],
+    "rule_id": "network.endpoint.insecure-http.8fa6dc51725b",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelCore.UI.dll: http://scripts.sil.org/OFL"
+    ],
+    "rule_id": "network.endpoint.insecure-http.9b1d00aaae2e",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelCore.UI.dll: http://scripts.sil.org/OFLCopyright"
+    ],
+    "rule_id": "network.endpoint.insecure-http.ab8c19d27d33",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:SentinelDuo.dll: Socket.Connect",
+      "il:SentinelDuo.dll:<Run>d__50.MoveNext+0x248: callvirt System.Net.WebSockets.ClientWebSocket.ConnectAsync: Socket.Connect"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:SentinelCore.UI.dll: FileStream",
+      "metadata:SentinelCore.UI.dll: WriteAllText",
+      "metadata:SentinelCore.UI.dll: File.Move",
+      "metadata:SentinelCore.UI.dll: File.Delete",
+      "il:SentinelCore.UI.dll:Session.Commit+0x3f: call System.IO.File.WriteAllText: WriteAllText",
+      "il:SentinelCore.UI.dll:Session.Commit+0x4c: call System.IO.File.Move: File.Move",
+      "il:SentinelCore.UI.dll:Session.Commit+0x63: call System.IO.File.Delete: File.Delete",
+      "artifact:SentinelCore.UI.dll: WriteAllText"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelDuo.dll: https://github.com/MarshalTitan/SentinelDuo"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.27ff28f1f53e",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelCore.dll: https://github.com/MarshalTitan/SentinelCore",
+      "artifact:SentinelCore.UI.dll: https://github.com/MarshalTitan/SentinelCore"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.4337488ddff4",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelDuo.json: https://raw.githubusercontent.com/MarshalTitan/SentinelDuo/main/assets/icon.png"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.b0318feeae7d",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SentinelDuo.json: https://github.com/MarshalTitan/SentinelDuo"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f408c247f3e7",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  }
+]
