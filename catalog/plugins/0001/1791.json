@@ -1,0 +1,96 @@
+{
+  "plugin": {
+    "active": 1,
+    "canonical_name": "TigerACT",
+    "first_seen_utc": "2026-12-26T09:34:22Z",
+    "internal_name": "TigerACT",
+    "last_seen_utc": "2026-12-26T09:34:22Z",
+    "plugin_id": 1791
+  },
+  "presentation": {
+    "description": "simple dalamud act",
+    "image_urls_json": "[]",
+    "nsfw": 0,
+    "official": 0,
+    "plugin_id": 1791,
+    "preferred_variant_id": 89225,
+    "presentation_variant_id": 89225,
+    "rich_card": 0,
+    "richness_score": 1000,
+    "summary": "简单优雅的dalamud act",
+    "web_enriched": 1
+  },
+  "schema": "omega.catalog-json.plugin.v1",
+  "search": {
+    "author": "zhui-zi",
+    "description": "simple dalamud act",
+    "internal_name": "TigerACT",
+    "name": "TigerACT",
+    "plugin_id": 1791,
+    "punchline": "简单优雅的dalamud act",
+    "tags": "ACT Cactbot FFLogs Triggernometry",
+    "website_text": "simple dalamud act # TigerACT\n\n<p align=\"center\">\n  <img src=\"assets/icon.png\" alt=\"TigerACT\" width=\"128\" height=\"128\" />\n</p>\n\nA native ImGui combat meter, ACT log recorder, and extension host for Dalamud API 15 (Windows x64), with a Simplified Chinese interface.\n\nThe main window, meter, and overlay controls follow the active Dalamud theme. Job colors, meter opacity, Raidboss alerts, and web content retain their own styling.\n\n## Install\n\n1. Open **Dalamud Settings → Experimental → Custom Plugin Repositories** and add:\n   ```text\n   https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/pluginmaster.json\n   ```\n2. Disable other in-game ACT parsers (such as IINACT). If external ACT loaded Deucalion, close external ACT and restart the game before using standard capture. Automatic mode uses fallback capture while Deucalion is loaded. Fallback logs cannot be uploaded to FF Logs.\n3. Search for **TigerACT** in the Plugin Installer, install it, and run `/tigeract`.\n\n### Requirements\n\n- **Windows x64** and **Dalamud API 15**\n- **x64 .NET 10 Desktop Runtime** (for ACT extensions, FF Logs upload and MCP)\n- **Microsoft Edge WebView2** (for Cactbot and custom web overlays)\n- Access to GitHub and NuGet on first use to download pinned parser and extension assets\n\n## Features\n\n- **Native Meter**: ImGui overlay with damage, damage taken, healing, skill breakdowns, random NPC aliases for screenshots, compact mode, and click-through lock.\n- **Logs & Replay**: Records ACT Network logs, tracks progression, and replays logs or single-log ZIP archives. Missing or damaged history indexes rebuild from valid fight snapshots. New records wait in `.pending` files while storage is unavailable.\n- **Cactbot & Web Overlays**: Built-in Cactbot (Raidboss timeline/alerts and extra modules) plus custom WebView2 overlays and OverlayPlugin templates. Web capture supports 15, 30 (default), or 60 FPS in Settings.\n- **ACT Extensions**: On-demand out-of-process host supporting Triggernometry, PostNamazu, Simulant, SilverDasher, and manually imported third-party `IActPluginV1` `.dll`/`.zip` plugins. Failed managed updates restore the previous approved version when a backup exists. Sending replay lines to triggers restarts the host when replay ends.\n- **TTS & Audio**: Windows speech synthesis and configurable audio output routing.\n- **FF Logs**: CN/Global uploads are private by default. Confirm the fight, log file, and visibility before uploading from history. Live logging retries interrupted steps within the current report and keeps confirmed segments. Optional DPS percentile estimates in the meter and history use separate API credentials stored in the local plugin configuration.\n\n### Read-only MCP\n\nOpen **Basic Settings → AI Integration (MCP)** to copy the Codex command or Antigravity configuration for this profile.\nRefresh the client configuration after moving the plugin or changing the log directory.\nFor manual setup, point a local stdio client at `mcp\\TigerACT.Mcp.exe` in the extracted plugin folder.\nKeep the entire `mcp` folder together. For Codex, run:\n\n```powershell\ncodex mcp add tigeract -- 'C:\\Plugins\\TigerACT\\mcp\\TigerACT.Mcp.exe'\n```\n\nFor Antigravity, merge this entry into `mcp_config.json` and adjust the path:\n\n```json\n{\n  \"mcpServers\": {\n    \"tigeract\": { \"command\": \"C:\\\\Plugins\\\\TigerACT\\\\mcp\\\\TigerACT.Mcp.exe\", \"args\": [] }\n  }\n}\n```\n\n- `get_status` reports live connectivity and local data availability. `get_current_encounter` requires the plugin running under the same Windows user and profile.\n- `list_encounters` returns individual pulls, newest first. Pass an `encounter_id` to `get_encounter`, `get_death_recap` or `get_action_summary`. Filter the last two by `player` using `self` or a returned alias. Older pulls may retain totals only.\n- `get_progression` groups common wipe points on the selected page. A cast near the first death is a timing clue.\n- `query_log` filters combat events by `start_time` and `end_time` (ISO 8601 with an offset, up to one hour), optional actor alias and skill name. Check `scan_truncated` and `has_more` before drawing conclusions.\n\nSaved data works offline. The server prefers the XIVLauncherCN profile, then XIVLauncher.\nUse startup arguments `--profile <absolute TigerACT profile directory>` and\n`--log-directory <absolute Network log directory>` for custom local paths.\nNames use stable aliases unless started with `--show-names`. The client can send returned data to its model provider.\nTools cannot execute game commands, upload reports, change settings or return raw log lines.\n\n### SilverDasher distribution\n\nSilverDasher is closed source. Its author directly authorized this TigerACT distribution. The authorization does not transfer to forks or third parties. The plugin is outside TigerACT's AGPL license. Only users of this distribution may use its cache for installation and updates.\n\nDevelopers and automated agents must not redistribute SilverDasher, mirror or hotlink the cache, extract distribution credentials, or use the service for builds, tests or other projects. Obtain separate permission from the author and arrange your own distribution. Use local fixtures for tests.\n\n## Commands\n\n| Command | Action |\n| --- | --- |\n| `/tigeract` | Toggle the main window |\n| `/tigeract meter` | Toggle the combat meter overlay |\n| `/tigeract history` | View fight history, progression, and log replay |\n| `/tigeract logs` | Open the ACT log folder |\n| `/tigeract fflogs` | Open FF Logs upload and live logging |\n| `/tigeract cactbot` | Configure Cactbot modules and layout |\n| `/tigeract overlays` | Manage custom ACT web/HTML overlays |\n| `/tigeract tts` | Configure speech and audio output |\n| `/tigeract plugins` | Manage and configure ACT extensions |\n| `/tigeract clear` | Return to live data and reset the current encounter |\n\n## Build\n\nRequires PowerShell 7.3+, the .NET 10 SDK, and Dalamud API 15 development files.\n\n```powershell\n./build.ps1\n./build.ps1 -TestGroup unit\n./build.ps1 -Coverage\n./build.ps1 -DalamudPath 'C:\\path\\to\\Hooks\\dev' -Test\n```\n\n`-Test` runs xUnit and the release integration checks. `-Coverage` writes the unit test report to `artifacts/coverage/coverage.cobertura.xml`.\n\n## License\n\nLicensed under [GNU AGPL-3.0](LICENSE). Third-party components retain their respective licenses."
+  },
+  "variants": [
+    {
+      "images": [],
+      "tags": [
+        {
+          "kind": "tag",
+          "tag": "ACT",
+          "variant_id": 89225
+        },
+        {
+          "kind": "tag",
+          "tag": "Cactbot",
+          "variant_id": 89225
+        },
+        {
+          "kind": "tag",
+          "tag": "FFLogs",
+          "variant_id": 89225
+        },
+        {
+          "kind": "tag",
+          "tag": "Triggernometry",
+          "variant_id": 89225
+        }
+      ],
+      "variant": {
+        "active": 1,
+        "applicable_version": "any",
+        "assembly_version": "0.2.4.5",
+        "author": "zhui-zi",
+        "authors_json": "[\"zhui-zi\"]",
+        "category_tags_json": "[]",
+        "changelog": "",
+        "dalamud_api_level": 15,
+        "description": "简单优雅的dalamud act",
+        "dip17_channel": "",
+        "download_count": 0,
+        "download_link_install": "https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5",
+        "download_link_testing": "https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5",
+        "download_link_update": "https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5",
+        "first_seen_utc": "2026-12-26T09:34:22Z",
+        "icon_url": "https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/icon.png",
+        "image_urls_json": "[]",
+        "is_hide": 0,
+        "is_testing_exclusive": 0,
+        "last_seen_utc": "2026-12-26T09:34:22Z",
+        "last_update": 1798275893,
+        "minimum_dalamud_version": "15.0.0",
+        "name": "TigerACT",
+        "plugin_id": 1791,
+        "punchline": "简单优雅的dalamud act",
+        "raw_manifest_json": "{\"Author\":\"zhui-zi\",\"Name\":\"TigerACT\",\"InternalName\":\"TigerACT\",\"AssemblyVersion\":\"0.2.4.5\",\"MinimumDalamudVersion\":\"15.0.0\",\"Description\":\"简单优雅的dalamud act\",\"ApplicableVersion\":\"any\",\"RepoUrl\":\"https://github.com/zhui-zi/TigerACT\",\"IconUrl\":\"https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/icon.png\",\"Tags\":[\"ACT\",\"FFLogs\",\"Cactbot\",\"Triggernometry\"],\"DalamudApiLevel\":15,\"LoadRequiredState\":0,\"LoadSync\":false,\"CanUnloadAsync\":true,\"LoadPriority\":0,\"Punchline\":\"简单优雅的dalamud act\",\"AcceptsFeedback\":true,\"IsHide\":false,\"IsTestingExclusive\":false,\"DownloadCount\":0,\"LastUpdate\":1798275893,\"DownloadLinkInstall\":\"https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5\",\"DownloadLinkTesting\":\"https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5\",\"DownloadLinkUpdate\":\"https://raw.githubusercontent.com/zhui-zi/DalamudPlugins/main/plugins/TigerACT/latest.zip?v=0.2.4.5\"}",
+        "repo_url": "https://github.com/zhui-zi/TigerACT",
+        "source_entry_key": "tigeract|0.2.4.5|15|0|1",
+        "source_id": 767,
+        "tags_json": "[\"ACT\",\"FFLogs\",\"Cactbot\",\"Triggernometry\"]",
+        "testing_assembly_version": null,
+        "testing_dalamud_api_level": null,
+        "variant_id": 89225
+      }
+    }
+  ]
+}
