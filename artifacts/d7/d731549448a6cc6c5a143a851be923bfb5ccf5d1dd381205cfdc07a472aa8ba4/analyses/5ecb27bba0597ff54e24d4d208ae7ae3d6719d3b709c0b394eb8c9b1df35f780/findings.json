@@ -1,0 +1,672 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references credential/protected-data APIs and network APIs. This is not proof of credential collection, but it warrants manual review.",
+    "evidence_json": [],
+    "rule_id": "compound.credential-network",
+    "severity": "high",
+    "title": "Credential APIs plus network access"
+  },
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "privacy",
+    "description": "References credential-manager, protected-data, or password-vault APIs. This is capability evidence, not proof of credential collection.",
+    "evidence_json": [
+      "metadata:System.Security.Cryptography.ProtectedData.dll: CryptUnprotectData",
+      "il:System.Security.Cryptography.ProtectedData.dll:System.Security.Cryptography.ProtectedData.TryProtectOrUnprotect+0x95: call Crypt32.CryptUnprotectData: CryptUnprotectData",
+      "il:System.Security.Cryptography.ProtectedData.dll:Crypt32.CryptUnprotectData+0x29: call Crypt32.<CryptUnprotectData>g____PInvoke|1_0 -> crypt32.dll!CryptUnprotectData: CryptUnprotectData",
+      "artifact:System.Security.Cryptography.ProtectedData.dll: CryptUnprotectData"
+    ],
+    "rule_id": "credential.api",
+    "severity": "high",
+    "title": "Credential or protected-data access"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "metadata:SharpGen.Runtime.dll: OpenProcess",
+      "il:SharpGen.Runtime.dll:SharpGen.Runtime.PlatformDetection.GetCurrentProcessToken+0xb: call SharpGen.Runtime.PlatformDetection.OpenProcessToken -> advapi32.dll!OpenProcessToken: OpenProcess",
+      "artifact:SharpGen.Runtime.dll: OpenProcess"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal private or loopback endpoint. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://localhost/"
+    ],
+    "rule_id": "network.endpoint.private-or-loopback.ac0c95776fce",
+    "severity": "high",
+    "title": "Endpoint: localhost"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:Glasswork.Backend.dll: AssemblyLoadContext",
+      "il:Glasswork.Backend.dll:Glasswork.Backend.Effects.GlowChannels.FreeOnUnload+0xf: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:Glasswork.Backend.dll:Glasswork.Backend.Effects.GlowChannels.FreeOnUnload+0x19: callvirt System.Runtime.Loader.AssemblyLoadContext.get_IsCollectible: AssemblyLoadContext",
+      "il:Glasswork.Backend.dll:Glasswork.Backend.Effects.GlowChannels.FreeOnUnload+0x41: callvirt System.Runtime.Loader.AssemblyLoadContext.add_Unloading: AssemblyLoadContext",
+      "artifact:Glasswork.Backend.dll: AssemblyLoadContext",
+      "metadata:Karashiiro.HtmlAgilityPack.CssSelectors.NetCoreFork.dll: Assembly.Load",
+      "il:Karashiiro.HtmlAgilityPack.CssSelectors.NetCoreFork.dll:HtmlAgilityPack.CssSelectors.NetCore.PseudoClass.LoadPseudoClasses+0x15: call System.Reflection.Assembly.Load: Assembly.Load"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:Concentus.dll: s://opus-codec.org/ for more details). This package contains the Opus encoder, decoder, multistream codecs, repacketizer, as well as a port of the libspeexdsp resampler. It does NOT contain code to parse .ogg or .opus container files or to manage RTP packet strea",
+      "artifact:Concentus.dll: s://github.com/lostromb/concentus",
+      "artifact:HtmlAgilityPack.dll: C:\\Repos\\HtmlAgilityPack\\HtmlAgilityPack.NetStandard2_0\\obj\\Release\\netstandard2.0\\HtmlAgilityPack.pdb",
+      "artifact:MeltySynth.dll: s://github.com/sinshu/meltysynth/",
+      "artifact:MeltySynth.dll: C:\\Users\\sinsh\\Documents\\GitHub\\meltysynth\\MeltySynth\\obj\\Release\\netstandard2.1\\MeltySynth.pdb",
+      "artifact:NAudio.Core.dll: s://github.com/naudio/NAudio",
+      "artifact:NAudio.Core.dll: C:\\Users\\markh\\code\\mygithub\\NAudio\\NAudio.Core\\obj\\Release\\netstandard2.0\\NAudio.Core.pdb",
+      "artifact:NLayer.dll: s://github.com/naudio/NLayer"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Concentus.dll: DllImportAttribute",
+      "metadata:Concentus.dll: LoadLibrary",
+      "il:Concentus.dll:Concentus.Native.KernelInteropWindows.LoadLibraryExW+0x13: call Concentus.Native.KernelInteropWindows.<LoadLibraryExW>g____PInvoke|8_0 -> kernel32.dll!LoadLibraryExW: LoadLibrary",
+      "il:Concentus.dll:Concentus.Native.NativePlatformUtils.ProbeLibrary+0x3d: call Concentus.Native.KernelInteropWindows.LoadLibraryExW: LoadLibrary",
+      "artifact:Concentus.dll: LoadLibrary",
+      "metadata:FilePickerHost/Aetherphone.FilePickerHost.dll: DllImportAttribute",
+      "metadata:NAudio.Core.dll: DllImportAttribute",
+      "metadata:NAudio.Core.dll: LoadLibrary"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.21f5fd2fb162",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/XML/1998/namespace"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2a69784840b2",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/1998/Math/MathML"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3b7db106ca09",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.54ff7167f15f",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/1999/xhtml"
+    ],
+    "rule_id": "network.endpoint.insecure-http.68e643305864",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/2000/svg"
+    ],
+    "rule_id": "network.endpoint.insecure-http.75aa47264e79",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:System.IO.Hashing.dll: http://www.microsoft.com0/",
+      "artifact:System.Security.Cryptography.ProtectedData.dll: http://www.microsoft.com0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7b602439ebe0",
+    "severity": "caution",
+    "title": "Endpoint: www.microsoft.com0"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/TR/REC-html40/strict.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.8be69791eb70",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/TR/html4/strict.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.9b4717f29e9d",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/1999/xlink"
+    ],
+    "rule_id": "network.endpoint.insecure-http.adb18f0f3741",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SixLabors.ImageSharp.dll: http://ns.adobe.com/xap/1.0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.b62b8586efc3",
+    "severity": "caution",
+    "title": "Endpoint: ns.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.w3.org/2000/xmlns/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d06315e1b027",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: http://www.ibm.com/data/dtd/v11/ibmxhtml1-transitional.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.f7943996d835",
+    "severity": "caution",
+    "title": "Endpoint: www.ibm.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://img.youtube.com/vi/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.03c6222da101",
+    "severity": "caution",
+    "title": "Endpoint: img.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/iframe_api"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.36c9f4084a7e",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:FilePickerHost/Aetherphone.FilePickerHost.dll: https://gitlab.com/aetherphone/ffxiv-aetherphone",
+      "artifact:ManagedDoom.dll: https://gitlab.com/aetherphone/ffxiv-aetherphone"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.3a93a40b0aff",
+    "severity": "caution",
+    "title": "Endpoint: gitlab.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Aetherphone.json: https://gitlab.com/aetherphone/ffxiv-aetherphone"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.42405b3b5749",
+    "severity": "caution",
+    "title": "Endpoint: gitlab.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/youtubei/v1/next"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.4d5e0c0bc906",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://youtube.com/playlist"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.60e31fe1916f",
+    "severity": "caution",
+    "title": "Endpoint: youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/watch"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.792d7cec19be",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Concentus.dll: https://opus-codec.org/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.830f11bcc191",
+    "severity": "caution",
+    "title": "Endpoint: opus-codec.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/s/player/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.85955c9f2f1c",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/youtubei/v1/search"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.91843a96b113",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/sw.js_data"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.9a9bb7fbde34",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NetStone.dll: https://eu.finalfantasyxiv.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.baaecb5fc531",
+    "severity": "caution",
+    "title": "Endpoint: eu.finalfantasyxiv.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/youtubei/v1/player"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.c25bc506614e",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/playlist"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.c87f6ea6b295",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Aetherphone.json: https://aetherphone.net/assets/plugin-icon.png"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.db4081185e4d",
+    "severity": "caution",
+    "title": "Endpoint: aetherphone.net"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/youtubei/v1/browse"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.f64e0732c479",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://www.youtube.com/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.f98c903e8640",
+    "severity": "caution",
+    "title": "Endpoint: www.youtube.com"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:YoutubeExplode.dll: System.Net.Sockets",
+      "artifact:YoutubeExplode.dll: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:Concentus.dll: System.Diagnostics.Process",
+      "metadata:Concentus.dll: ProcessStartInfo",
+      "metadata:Concentus.dll: ShellExecute",
+      "metadata:Concentus.dll: Process.Start",
+      "il:Concentus.dll:Concentus.Native.KernelInteropLinux.TryGetArchForUnix+0xe: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:Concentus.dll:Concentus.Native.KernelInteropLinux.TryGetArchForUnix+0xe: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:Concentus.dll:Concentus.Native.KernelInteropLinux.TryGetArchForUnix+0x19: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: System.Diagnostics.Process",
+      "il:Concentus.dll:Concentus.Native.KernelInteropLinux.TryGetArchForUnix+0x19: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "artifact:NAudio.Core.dll: RegistryKey",
+      "metadata:NAudio.WinMM.dll: Microsoft.Win32.Registry",
+      "metadata:NAudio.WinMM.dll: RegistryKey",
+      "il:NAudio.WinMM.dll:NAudio.Wave.WaveCapabilitiesHelpers.GetNameFromGuid+0xc: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:NAudio.WinMM.dll:NAudio.Wave.WaveCapabilitiesHelpers.GetNameFromGuid+0xc: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:NAudio.WinMM.dll:NAudio.Wave.WaveCapabilitiesHelpers.GetNameFromGuid+0x1f: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:NAudio.WinMM.dll:NAudio.Wave.WaveCapabilitiesHelpers.GetNameFromGuid+0x1f: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:NAudio.WinMM.dll:NAudio.Wave.WaveCapabilitiesHelpers.GetNameFromGuid+0x2e: callvirt Microsoft.Win32.RegistryKey.GetValue: Microsoft.Win32.Registry"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:Glasswork.dll: Directory.CreateDirectory",
+      "metadata:Glasswork.dll: WriteAllText",
+      "metadata:Glasswork.dll: File.Move",
+      "il:Glasswork.dll:Glasswork.Themes.LookLibrary.Save+0x2f: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:Glasswork.dll:Glasswork.Themes.LookLibrary.Save+0x5f: call System.IO.File.WriteAllText: WriteAllText",
+      "il:Glasswork.dll:Glasswork.Themes.LookLibrary.Save+0x66: call System.IO.File.Move: File.Move",
+      "artifact:Glasswork.dll: WriteAllText",
+      "metadata:HtmlAgilityPack.dll: FileStream"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Vortice.Mathematics.dll: https://github.com/amerkoleci/Vortice.Mathematics"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.0eb79cf9a56e",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Karashiiro.HtmlAgilityPack.CssSelectors.NetCoreFork.dll: https://github.com/karashiiro/HtmlAgilityPack.CssSelectors.NetCore"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.267ec4b919f0",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:QrCodeGenerator.dll: https://github.com/manuelbl/QrCodeGenerator"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.30cd509e7e3a",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Concentus.dll: https://github.com/lostromb/concentus"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.313dec59e734",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SharpGen.Runtime.COM.dll: https://github.com/SharpGenTools/SharpGenTools",
+      "artifact:SharpGen.Runtime.dll: https://github.com/SharpGenTools/SharpGenTools"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.36ea9ab7e70a",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:SixLabors.ImageSharp.dll: https://github.com/SixLabors/ImageSharp"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.3e535a8cd8bd",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:YoutubeExplode.dll: https://github.com/Tyrrrz/YoutubeExplode"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.3e96a4aeb2e4",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NetStone.dll: https://raw.githubusercontent.com/xivapi/lodestone-css-selectors/main/"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.5a96e03ded11",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NetStone.dll: https://github.com/xivapi/NetStone"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.6798cfe70afd",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MeltySynth.dll: https://github.com/sinshu/meltysynth/"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.779b72a82628",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NLayer.dll: https://github.com/naudio/NLayer",
+      "artifact:NLayer.NAudioSupport.dll: https://github.com/naudio/NLayer"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.7e7308ae4f35",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Glasswork.Backend.dll: https://github.com/XeldarAlz/FFXIV-Glasswork",
+      "artifact:Glasswork.dll: https://github.com/XeldarAlz/FFXIV-Glasswork",
+      "artifact:Glasswork.Glass.dll: https://github.com/XeldarAlz/FFXIV-Glasswork"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.91bc4dcf421f",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:System.IO.Hashing.dll: https://github.com/dotnet/runtime"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.9f15c9767ba8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NAudio.Core.dll: https://github.com/naudio/NAudio",
+      "artifact:NAudio.Wasapi.dll: https://github.com/naudio/NAudio",
+      "artifact:NAudio.WinMM.dll: https://github.com/naudio/NAudio"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.acd34a308b7d",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:System.Security.Cryptography.ProtectedData.dll: https://github.com/dotnet/dotnet"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.c2aa6da77912",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NEbml.Core.dll: https://github.com/OlegZee/NEbml"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.e878e85b902f",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Vortice.Direct3D11.dll: https://github.com/amerkoleci/Vortice.Windows",
+      "artifact:Vortice.DirectX.dll: https://github.com/amerkoleci/Vortice.Windows",
+      "artifact:Vortice.DXGI.dll: https://github.com/amerkoleci/Vortice.Windows"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f3f194cb7761",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:BouncyCastle.Cryptography.dll: https://github.com/bcgit/bc-csharp"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.fe92c1786ba7",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:HtmlAgilityPack.dll: System.Net.Http.HttpClient",
+      "metadata:HtmlAgilityPack.dll: WebRequest",
+      "metadata:HtmlAgilityPack.dll: HttpWebRequest",
+      "il:HtmlAgilityPack.dll:HtmlAgilityPack.HtmlWeb.Get+0x5: call System.Net.WebRequest.Create: WebRequest",
+      "il:HtmlAgilityPack.dll:HtmlAgilityPack.HtmlWeb.Get+0x12: callvirt System.Net.WebRequest.set_Method: WebRequest",
+      "il:HtmlAgilityPack.dll:HtmlAgilityPack.HtmlWeb.Get+0x1e: callvirt System.Net.HttpWebRequest.set_UserAgent: WebRequest",
+      "il:HtmlAgilityPack.dll:HtmlAgilityPack.HtmlWeb.Get+0x1e: callvirt System.Net.HttpWebRequest.set_UserAgent: HttpWebRequest",
+      "il:HtmlAgilityPack.dll:HtmlAgilityPack.HtmlWeb.Get+0x2a: callvirt System.Net.HttpWebRequest.set_AutomaticDecompression: WebRequest"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

@@ -1,0 +1,534 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!VirtualAllocExNuma: VirtualAllocEx",
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import ADVAPI32.dll!OpenProcessToken: OpenProcess",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: OpenProcess",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: ReadProcessMemory",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: VirtualAllocEx"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs commonly used to start execution in another process.",
+    "evidence_json": [
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!QueueUserAPC: QueueUserAPC",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: QueueUserAPC"
+    ],
+    "rule_id": "memory.remote-thread",
+    "severity": "high",
+    "title": "Remote thread creation"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: Assembly.Load",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: Assembly.LoadFrom",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:KamiToolKit.dll: s://github.com/MidoriKami/KamiToolKit",
+      "artifact:ProxyPlayer.dll: s://github.com/Bronya-Rand/ProxyPlayer.git",
+      "artifact:ProxyPlayer.dll: /var/lib/dbus/machine-id",
+      "artifact:ProxyPlayer.dll: /etc/machine-id",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: s:// [];tollplug(){",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: p:// &nbsp;driverseternalsame asnoticedviewers})(",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: p://dictionaryperceptionrevolutionfoundationpx;height:successfulsupportersmillenniumhis fatherthe &quot;no-repeat;commercialindustrialencouragedamount of unofficialefficiencyReferencescoordinatedisclaimerexpeditiondevelopingcalculatedsimplifiedlegitimatesubstring",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: p://mathematicsmargin-top:eventually description) no-repeatcollections.JPG|thumb|participate/head><bodyfloat:left;<li class="
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:KamiToolKit.dll: Dalamud.Hooking",
+      "metadata:KamiToolKit.dll: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.Controllers.NativeListController`2.LoadPopulators+0x3d: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.Controllers.NativeListController`2.LoadPopulators+0x83: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:KamiToolKit.dll:KamiToolKit.BaseTypes.NativeAddon.InitializeCloseCallback+0x2b: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "artifact:KamiToolKit.dll: Dalamud.Hooking",
+      "artifact:KamiToolKit.dll: HookFromAddress",
+      "artifact:KamiToolKit.xml: Dalamud.Hooking"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Tmds.DBus.Protocol.dll: DllImportAttribute",
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!LoadLibraryExW: LoadLibrary",
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!LoadLibraryExA: LoadLibrary",
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!GetProcAddress: GetProcAddress",
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import KERNEL32.dll!LoadLibraryA: LoadLibrary",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: DllImportAttribute",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: LoadLibrary",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: GetProcAddress"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/groupsid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.054891570f7f",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/windowssubauthority"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2b319514d39a",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsdevicegroup"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2cc281a84b15",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsdeviceclaim"
+    ],
+    "rule_id": "network.endpoint.insecure-http.2f66865f5ddc",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://manifests.microsoft.com/win/2004/08/windows/events"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3a7e11972710",
+    "severity": "caution",
+    "title": "Endpoint: manifests.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/denyonlyprimarysid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3c4a88189d1f",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.css/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.410cf90a56c7",
+    "severity": "caution",
+    "title": "Endpoint: www.css"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/windowsuserclaim"
+    ],
+    "rule_id": "network.endpoint.insecure-http.4d03c7617bca",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name"
+    ],
+    "rule_id": "network.endpoint.insecure-http.658bcc1d89e8",
+    "severity": "caution",
+    "title": "Endpoint: schemas.xmlsoap.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://go.microsoft.com/fwlink/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.6ef4f8bb37b5",
+    "severity": "caution",
+    "title": "Endpoint: go.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/primarygroupsid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.71ae424e0a0d",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.microsoft.com0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7b602439ebe0",
+    "severity": "caution",
+    "title": "Endpoint: www.microsoft.com0"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/denyonlyprimarygroupsid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7f9edb33c220",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.a/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.83ad436ed435",
+    "severity": "caution",
+    "title": "Endpoint: www.a"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/role"
+    ],
+    "rule_id": "network.endpoint.insecure-http.882d8aefeb58",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Tmds.DBus.Protocol.dll: http://www.freedesktop.org/standards/dbus/1.0/introspect.dtd"
+    ],
+    "rule_id": "network.endpoint.insecure-http.912d43e7b940",
+    "severity": "caution",
+    "title": "Endpoint: www.freedesktop.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.w3.org/2001/XMLSchema-instance"
+    ],
+    "rule_id": "network.endpoint.insecure-http.922e0f6d900f",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/<redacted>"
+    ],
+    "rule_id": "network.endpoint.insecure-http.9d27db6a53b3",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.w3.org/2001/XMLSchema"
+    ],
+    "rule_id": "network.endpoint.insecure-http.a22e50d71b05",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.hortcut/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.a7924d2ae341",
+    "severity": "caution",
+    "title": "Endpoint: www.hortcut"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.icon/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.c3fd83f959ab",
+    "severity": "caution",
+    "title": "Endpoint: www.icon"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.interpretation/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.c407b40cf3f6",
+    "severity": "caution",
+    "title": "Endpoint: www.interpretation"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.xmlsoap.org/ws/2005/05/identity/claims/denyonlysid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.cd8339d38f10",
+    "severity": "caution",
+    "title": "Endpoint: schemas.xmlsoap.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/ws/2008/06/identity/claims/primarysid"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d9b9ea177ea9",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.c//DTD"
+    ],
+    "rule_id": "network.endpoint.insecure-http.e1cf18f59612",
+    "severity": "caution",
+    "title": "Endpoint: www.c"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://schemas.microsoft.com/win/2004/08/events"
+    ],
+    "rule_id": "network.endpoint.insecure-http.f24de8a5e520",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.years/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.f758f3c62f4b",
+    "severity": "caution",
+    "title": "Endpoint: www.years"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: http://www.w3.org/shortcut"
+    ],
+    "rule_id": "network.endpoint.insecure-http.fb11396f839d",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: https://go.microsoft.com/fwlink/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.b2a093ba178f",
+    "severity": "caution",
+    "title": "Endpoint: go.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: https://www.recent/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.d4c5cdce72a7",
+    "severity": "caution",
+    "title": "Endpoint: www.recent"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: https://www.world/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.f3dba5d9c45f",
+    "severity": "caution",
+    "title": "Endpoint: www.world"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:Tmds.DBus.Protocol.dll: System.Net.Sockets",
+      "metadata:Tmds.DBus.Protocol.dll: Socket.Connect",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.MessageStream..ctor+0x1a: newobj System.Net.Sockets.NetworkStream..ctor: System.Net.Sockets",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.MessageStream.CloseCore+0x1c: call System.Net.Sockets.Socket.Dispose: System.Net.Sockets",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.NetstandardExtensions.GetSafeHandle+0x1: callvirt System.Net.Sockets.Socket.get_SafeHandle: System.Net.Sockets",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.SocketExtensions.ReceiveAsync+0xf: callvirt System.Net.Sockets.Socket.ReceiveAsync: System.Net.Sockets",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.SocketExtensions.SendAsyncWithHandlesAsync+0x2: callvirt System.Net.Sockets.Socket.set_Blocking: System.Net.Sockets",
+      "il:Tmds.DBus.Protocol.dll:Tmds.DBus.Protocol.SocketExtensions.SendAsyncWithHandlesAsync+0x42: newobj System.Net.Sockets.SocketException..ctor: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains one or more executable files.",
+    "evidence_json": [
+      "Resources/binaries/ProxyPlayerServer.exe"
+    ],
+    "rule_id": "package.executable",
+    "severity": "caution",
+    "title": "Bundled executable"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:ProxyPlayer.dll: System.Diagnostics.Process",
+      "metadata:ProxyPlayer.dll: ProcessStartInfo",
+      "metadata:ProxyPlayer.dll: ShellExecute",
+      "metadata:ProxyPlayer.dll: Process.Start",
+      "il:ProxyPlayer.dll:ProxyPlayer.Media.SMTC.ProxyProcessManager.Dispose+0xb: callvirt System.Diagnostics.Process.get_HasExited: System.Diagnostics.Process",
+      "il:ProxyPlayer.dll:ProxyPlayer.Media.SMTC.ProxyProcessManager.Dispose+0x19: callvirt System.Diagnostics.Process.Kill: System.Diagnostics.Process",
+      "il:ProxyPlayer.dll:ProxyPlayer.Media.SMTC.ProxyProcessManager.Dispose+0x24: callvirt System.Diagnostics.Process.WaitForExit: System.Diagnostics.Process",
+      "il:ProxyPlayer.dll:ProxyPlayer.Media.SMTC.ProxyProcessManager.Dispose+0x4b: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "native-pe:Resources/binaries/ProxyPlayerServer.exe: import ADVAPI32.dll!RegOpenKeyExW: RegOpenKey",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: Microsoft.Win32.Registry",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: RegistryKey",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: RegOpenKey"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:KamiToolKit.dll: FileStream",
+      "metadata:KamiToolKit.dll: WriteAllText",
+      "il:KamiToolKit.dll:<SaveAsync>d__2.MoveNext+0x48: callvirt Dalamud.Plugin.Services.IReliableFileStorage.WriteAllTextAsync: WriteAllText",
+      "artifact:KamiToolKit.dll: WriteAllText",
+      "artifact:KamiToolKit.dll: FileStream",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: WriteAllText",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: FileStream",
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Tmds.DBus.Protocol.dll: https://github.com/tmds/Tmds.DBus.git"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.5075f58a96d8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KamiToolKit.dll: https://github.com/MidoriKami/KamiToolKit"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.8a29a1007d74",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:ProxyPlayer.dll: https://github.com/Bronya-Rand/ProxyPlayer.git"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.bc7007cd5dd6",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Resources/binaries/ProxyPlayerServer.exe: https://github.com/dotnet/dotnet"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.c2aa6da77912",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:ProxyPlayer.dll: System.Net.Http.HttpClient",
+      "il:ProxyPlayer.dll:ProxyPlayer.Media.MPRIS.MprisMediaSource..ctor+0x1: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:ProxyPlayer.dll:<TryFetchArtAsync>d__26.MoveNext+0x70: callvirt System.Net.Http.HttpClient.GetByteArrayAsync: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]
