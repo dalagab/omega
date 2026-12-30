@@ -1,0 +1,229 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "process",
+    "description": "Contains indicators for invoking command shells or PowerShell.",
+    "evidence_json": [
+      "artifact:Files/oggenc2.exe: cmd.exe"
+    ],
+    "rule_id": "shell.powershell",
+    "severity": "high",
+    "title": "Shell or PowerShell invocation"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:Microsoft.CodeAnalysis.dll: Reflection.Emit",
+      "metadata:Microsoft.CodeAnalysis.dll: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader..ctor+0x68: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader.IsHostAssembly+0x1: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader.IsHostAssembly+0x11: call System.Runtime.Loader.AssemblyLoadContext.get_Default: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader.UnloadAll+0x49: callvirt System.Runtime.Loader.AssemblyLoadContext.Unload: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader.Load+0x5b: callvirt System.Runtime.Loader.AssemblyLoadContext.LoadFromAssemblyName: AssemblyLoadContext",
+      "artifact:Microsoft.CodeAnalysis.dll: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: s://github.com/dotnet/roslyn",
+      "artifact:Microsoft.CodeAnalysis.dll: \\\\#|\\\\;)+)\\]\\s*([#;].*)?$",
+      "artifact:Microsoft.CodeAnalysis.dll: s://github.com/dotnet/roslyn/issues/70609>",
+      "artifact:Microsoft.CodeAnalysis.dll: s://github.com/dotnet/roslyn/issues/67592 for details",
+      "artifact:Microsoft.CodeAnalysis.dll: s://github.com/dotnet/roslyn/issues/63440 for more details.",
+      "artifact:Microsoft.CodeAnalysis.dll: p://www.microsoft.com/pkiops/crl/MicCodSigPCA2011_2011-07-08.crl0a",
+      "artifact:Microsoft.CodeAnalysis.dll: p://www.microsoft.com/pkiops/certs/MicCodSigPCA2011_2011-07-08.crt0",
+      "artifact:Microsoft.CodeAnalysis.dll: p://crl.microsoft.com/pki/crl/products/MicRooCerAut2011_2011_03_22.crl0^"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:VFXEditor.dll: SigScanner",
+      "metadata:VFXEditor.dll: Dalamud.Hooking",
+      "metadata:VFXEditor.dll: HookFromAddress",
+      "il:VFXEditor.dll:VfxEditor.Ui.Tools.ResourceTab.Draw+0x0: call VfxEditor.Dalamud.get_SigScanner: SigScanner",
+      "il:VFXEditor.dll:VfxEditor.Ui.Tools.ResourceTab.Draw+0xb: callvirt Dalamud.Plugin.Services.ISigScanner.GetStaticAddressFromSig: SigScanner",
+      "il:VFXEditor.dll:VfxEditor.Interop.ResourceLoader..ctor+0xbb: call VfxEditor.Dalamud.get_SigScanner: SigScanner",
+      "il:VFXEditor.dll:VfxEditor.Interop.ResourceLoader..ctor+0xca: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "il:VFXEditor.dll:VfxEditor.Interop.ResourceLoader..ctor+0xd0: call VfxEditor.Dalamud.get_SigScanner: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Microsoft.CodeAnalysis.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:Microsoft.CodeAnalysis.dll: DllImportAttribute",
+      "metadata:Microsoft.CodeAnalysis.dll: LoadLibrary",
+      "metadata:Microsoft.CodeAnalysis.dll: GetProcAddress",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.DiaSymReader.SymUnmanagedFactory.TryLoadFromAlternativePath+0x20: call Microsoft.DiaSymReader.SymUnmanagedFactory.LoadLibrary -> kernel32!LoadLibrary: LoadLibrary",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.DiaSymReader.SymUnmanagedFactory.TryLoadFromAlternativePath+0x3c: call Microsoft.DiaSymReader.SymUnmanagedFactory.GetProcAddress -> kernel32!GetProcAddress: GetProcAddress",
+      "artifact:Microsoft.CodeAnalysis.dll: DllImportAttribute",
+      "artifact:Microsoft.CodeAnalysis.dll: LoadLibrary"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Cyotek.Drawing.BitmapFont.dll: http://crl.usertrust.com/USERTrustRSACertificationAuthority.crl0v"
+    ],
+    "rule_id": "network.endpoint.insecure-http.8a267402d93a",
+    "severity": "caution",
+    "title": "Endpoint: crl.usertrust.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Cyotek.Drawing.BitmapFont.dll: http://crt.sectigo.com/SectigoPublicCodeSigningRootR46.p7c0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.f9f8662c9e9e",
+    "severity": "caution",
+    "title": "Endpoint: crt.sectigo.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MareSempiterne.dll: https://auth-dev.playersync.io/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.555759b9e587",
+    "severity": "caution",
+    "title": "Endpoint: auth-dev.playersync.io"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:Microsoft.AspNetCore.Http.Connections.Client.dll: Socket.Connect",
+      "il:Microsoft.AspNetCore.Http.Connections.Client.dll:<DefaultWebSocketFactory>d__23.MoveNext+0x562: callvirt System.Net.WebSockets.ClientWebSocket.ConnectAsync: Socket.Connect",
+      "il:Microsoft.AspNetCore.Http.Connections.Client.dll:<DefaultWebSocketFactory>d__23.MoveNext+0x5dd: callvirt System.Net.WebSockets.ClientWebSocket.ConnectAsync: Socket.Connect",
+      "metadata:Microsoft.AspNetCore.Connections.Abstractions.dll: System.Net.Sockets",
+      "artifact:Microsoft.AspNetCore.Connections.Abstractions.dll: System.Net.Sockets",
+      "metadata:DnsClient.dll: System.Net.Sockets",
+      "metadata:DnsClient.dll: TcpClient",
+      "il:DnsClient.dll:DnsClient.DnsMessageHandler.IsTransientException+0x26: callvirt System.Net.Sockets.SocketException.get_SocketErrorCode: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains one or more executable files.",
+    "evidence_json": [
+      "Files/VGAudioCli.exe",
+      "Files/oggenc2.exe",
+      "Files/adpcmencode3.exe",
+      "Files/d3d/fxc.exe"
+    ],
+    "rule_id": "package.executable",
+    "severity": "caution",
+    "title": "Bundled executable"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "artifact:SharpDX.dll: CreateProcess",
+      "artifact:MessagePack.dll: System.Diagnostics.Process",
+      "artifact:MessagePack.dll: ProcessStartInfo",
+      "metadata:VFXEditor.dll: System.Diagnostics.Process",
+      "metadata:VFXEditor.dll: ProcessStartInfo",
+      "metadata:VFXEditor.dll: ShellExecute",
+      "metadata:VFXEditor.dll: Process.Start",
+      "il:VFXEditor.dll:VfxEditor.Utils.UiUtils.OpenUrl+0x0: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "metadata:DnsClient.dll: Microsoft.Win32.Registry",
+      "metadata:DnsClient.dll: RegistryKey",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x19: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x19: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x29: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x29: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x39: callvirt Microsoft.Win32.RegistryKey.GetSubKeyNames: Microsoft.Win32.Registry",
+      "il:DnsClient.dll:DnsClient.Windows.NameResolutionPolicy.Resolve+0x39: callvirt Microsoft.Win32.RegistryKey.GetSubKeyNames: RegistryKey"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:Microsoft.CodeAnalysis.dll: FileStream",
+      "metadata:Microsoft.CodeAnalysis.dll: Directory.CreateDirectory",
+      "metadata:Microsoft.CodeAnalysis.dll: Directory.Delete",
+      "metadata:Microsoft.CodeAnalysis.dll: File.Delete",
+      "metadata:Microsoft.CodeAnalysis.dll: File.Move",
+      "il:Microsoft.CodeAnalysis.dll:Roslyn.Utilities.FileUtilities.OpenRead+0x4: newobj System.IO.FileStream..ctor: FileStream",
+      "il:Microsoft.CodeAnalysis.dll:Roslyn.Utilities.StandardFileSystem.OpenFile+0x5: newobj System.IO.FileStream..ctor: FileStream",
+      "il:Microsoft.CodeAnalysis.dll:Roslyn.Utilities.StandardFileSystem.OpenFileEx+0x9: newobj System.IO.FileStream..ctor: FileStream"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: WebRequest",
+      "artifact:Microsoft.Extensions.Hosting.Abstractions.dll: WebRequest",
+      "artifact:Microsoft.Extensions.Hosting.Abstractions.dll: HttpWebRequest",
+      "il:MareSynchronos.API.dll:MareSynchronos.API.Dto.Files.DownloadFileDto.ToString+0x20: callvirt MareSynchronos.API.Dto.Files.DownloadFileDto.PrintMembers: DownloadFile",
+      "il:MareSynchronos.API.dll:MareSynchronos.API.Dto.Files.DownloadFileDto.PrintMembers+0x13: call MareSynchronos.API.Dto.Files.DownloadFileDto.get_FileExists: DownloadFile",
+      "il:MareSynchronos.API.dll:MareSynchronos.API.Dto.Files.DownloadFileDto.PrintMembers+0x3a: call MareSynchronos.API.Dto.Files.DownloadFileDto.get_Hash: DownloadFile",
+      "il:MareSynchronos.API.dll:MareSynchronos.API.Dto.Files.DownloadFileDto.PrintMembers+0x53: call MareSynchronos.API.Dto.Files.DownloadFileDto.get_Url: DownloadFile",
+      "il:MareSynchronos.API.dll:MareSynchronos.API.Dto.Files.DownloadFileDto.PrintMembers+0x6c: call MareSynchronos.API.Dto.Files.DownloadFileDto.get_DirectDownloadUrl: DownloadFile"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains native-library payloads in addition to managed plugin files.",
+    "evidence_json": [
+      "DirectXTexC.dll",
+      "e_sqlite3.dll",
+      "FreeImage.dll",
+      "nvtt.dll"
+    ],
+    "rule_id": "package.native-library",
+    "severity": "informational",
+    "title": "Bundled native libraries"
+  }
+]

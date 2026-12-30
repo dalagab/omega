@@ -1,0 +1,180 @@
+[
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "native-pe:Native\\Knightshopper.Native.dll: import ADVAPI32.dll!OpenProcessToken: OpenProcess",
+      "native-pe:Native\\Knightshopper.Native.dll: import KERNEL32.dll!OpenProcess: OpenProcess",
+      "native-pe:Native\\Knightshopper.Native.dll: import KERNEL32.dll!VirtualAllocExNuma: VirtualAllocEx",
+      "artifact:Native\\Knightshopper.Native.dll: OpenProcess",
+      "artifact:Native\\Knightshopper.Native.dll: VirtualAllocEx"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs commonly used to start execution in another process.",
+    "evidence_json": [
+      "artifact:Native\\Knightshopper.Native.dll: QueueUserAPC"
+    ],
+    "rule_id": "memory.remote-thread",
+    "severity": "high",
+    "title": "Remote thread creation"
+  },
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for world/npc interaction control. This does not prove that the behavior executes during normal use.",
+    "evidence_json": [
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.zLgg2mrLURXGsTp0OXf0h.nUPHD9FCTWIl63pxzmTPLrF2Nh+0xe: call FFXIVClientStructs.FFXIV.Client.Game.Control.TargetSystem.InteractWithObject"
+    ],
+    "rule_id": "automation.game.character.interact",
+    "severity": "caution",
+    "title": "World/NPC interaction control"
+  },
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for character target control. This does not prove that the behavior executes during normal use.",
+    "evidence_json": [
+      "il:Knightshopper.dll:TYkrMeyiaHvk5.odYpxttDOPA0hCadsH1IhLfbxKZU+0x63: callvirt Dalamud.Plugin.Services.ITargetManager.set_Target"
+    ],
+    "rule_id": "automation.game.character.target",
+    "severity": "caution",
+    "title": "Character target control"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "artifact:Native\\Knightshopper.Native.dll: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:Underlings.dll: h://git@gitea.meier-software.de/Knightmore/Knightshopper.git",
+      "artifact:Native\\Knightshopper.Native.dll: h://git@gitea.meier-software.de/Knightmore/Knightshopper.git",
+      "artifact:Native\\Knightshopper.Native.dll: \\\\]]\\\\\\\\\\\\\\",
+      "artifact:Native\\Knightshopper.Native.dll: \\\\`\\\\\\\\\\\\\\\\\\\\`\\\\\\\\\\\\\\\\\\`````",
+      "artifact:Native\\Knightshopper.Native.dll: \\\\`\\\\\\\\\\\\\\`\\\\`",
+      "artifact:Native\\Knightshopper.Native.dll: \\\\`````````````````^^^^^^^^\\\\\\\\\\\\\\``",
+      "artifact:Native\\Knightshopper.Native.dll: B://",
+      "artifact:Native\\Knightshopper.Native.dll: \\\\t\\\\\\\\\\\\"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:Knightshopper.dll: Dalamud.Hooking",
+      "artifact:Knightshopper.dll: Dalamud.Hooking",
+      "metadata:Underlings.dll: SigScanner",
+      "metadata:Underlings.dll: Dalamud.Hooking",
+      "metadata:Underlings.dll: HookFromAddress",
+      "il:Underlings.dll:Underlings.Helpers.Dalamud.SigPatch.Enable+0x10: call Underlings.Svc.get_SigScanner: SigScanner",
+      "il:Underlings.dll:Underlings.Helpers.Dalamud.SigPatch.Enable+0x21: callvirt Dalamud.Plugin.Services.ISigScanner.TryScanText: SigScanner",
+      "il:Underlings.dll:Underlings.Extensions.Dalamud.SignatureExtensions.ResolveDelegate+0x5: callvirt Dalamud.Plugin.Services.ISigScanner.TryScanText: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Knightshopper.dll: NativeLibrary.Load",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.TSt0cTdG7foydp3o4tHpKopa..ctor+0x1d: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "native-pe:Native\\Knightshopper.Native.dll: import KERNEL32.dll!GetProcAddress: GetProcAddress",
+      "native-pe:Native\\Knightshopper.Native.dll: import KERNEL32.dll!LoadLibraryExW: LoadLibrary",
+      "artifact:Native\\Knightshopper.Native.dll: LoadLibrary",
+      "artifact:Native\\Knightshopper.Native.dll: GetProcAddress"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Knightshopper.json: https://puni.sh/api/plugins/icon/173"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.71f4fe405411",
+    "severity": "caution",
+    "title": "Endpoint: puni.sh"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "artifact:Native\\Knightshopper.Native.dll: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:Underlings.dll: System.Diagnostics.Process",
+      "metadata:Underlings.dll: ProcessStartInfo",
+      "metadata:Underlings.dll: ShellExecute",
+      "metadata:Underlings.dll: Process.Start",
+      "il:Underlings.dll:Underlings.Ui.V2.MainWindow.CompleteSupportLogExport+0xd7: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:Underlings.dll:Underlings.Ui.V2.MainWindow.CompleteSupportLogExport+0xd7: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:Underlings.dll:Underlings.Ui.V2.MainWindow.CompleteSupportLogExport+0xde: callvirt System.Diagnostics.ProcessStartInfo.set_UseShellExecute: System.Diagnostics.Process",
+      "il:Underlings.dll:Underlings.Ui.V2.MainWindow.CompleteSupportLogExport+0xde: callvirt System.Diagnostics.ProcessStartInfo.set_UseShellExecute: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "artifact:Native\\Knightshopper.Native.dll: Microsoft.Win32.Registry",
+      "artifact:Native\\Knightshopper.Native.dll: RegistryKey"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:Knightshopper.dll: Directory.CreateDirectory",
+      "metadata:Knightshopper.dll: WriteAllText",
+      "metadata:Knightshopper.dll: File.Delete",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.WucWnRigJbsvI8.BirFfEbrfeMQS+0x19: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.WucWnRigJbsvI8.bLlvfSFcNK7WM7FzZF0Bad+0x51: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.WucWnRigJbsvI8.bLlvfSFcNK7WM7FzZF0Bad+0x5e: call System.IO.File.WriteAllText: WriteAllText",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.fQOadAeULkpEns3BKOPap.VVPSHbwupfb6ewcNuZCzpSER3+0xc: call System.IO.File.WriteAllText: WriteAllText",
+      "il:Knightshopper.dll:DtsGHNEorrWOzz3mUWtG.BAUHuqKUyaCpQ.h6DPZk5Fwk7ynNeE+0x67: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains native-library payloads in addition to managed plugin files.",
+    "evidence_json": [
+      "Native\\Knightshopper.Native.dll"
+    ],
+    "rule_id": "package.native-library",
+    "severity": "informational",
+    "title": "Bundled native libraries"
+  }
+]

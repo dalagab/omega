@@ -1,0 +1,595 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references credential/protected-data APIs and network APIs. This is not proof of credential collection, but it warrants manual review.",
+    "evidence_json": [],
+    "rule_id": "compound.credential-network",
+    "severity": "high",
+    "title": "Credential APIs plus network access"
+  },
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "privacy",
+    "description": "References credential-manager, protected-data, or password-vault APIs. This is capability evidence, not proof of credential collection.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: ProtectedData.Unprotect",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.AuthManager.VerifyMachineTag+0x36: call System.Security.Cryptography.ProtectedData.Unprotect: ProtectedData.Unprotect",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.TimeFloor.Unprotect+0x7: call System.Security.Cryptography.ProtectedData.Unprotect: ProtectedData.Unprotect"
+    ],
+    "rule_id": "credential.api",
+    "severity": "high",
+    "title": "Credential or protected-data access"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: AssemblyLoadContext",
+      "metadata:KodakkuAssist.dll: Reflection.Emit",
+      "artifact:KodakkuAssist.dll: AssemblyLoadContext",
+      "artifact:KodakkuAssist.dll: Reflection.Emit",
+      "metadata:Microsoft.CodeAnalysis.dll: Reflection.Emit",
+      "metadata:Microsoft.CodeAnalysis.dll: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader..ctor+0x68: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+      "il:Microsoft.CodeAnalysis.dll:Microsoft.CodeAnalysis.AnalyzerAssemblyLoader.IsHostAssembly+0x1: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:EdgeTTS.dll: p://www.w3.org/2001/10/synthesis",
+      "artifact:EdgeTTS.dll: p://www.w3.org/2001/mstts",
+      "artifact:EdgeTTS.dll: n://jdiccldimpdaibmpdkjnbmckianbfold",
+      "artifact:EdgeTTS.dll: s://speech.platform.bing.com/consumer/speech/synthesize/readaloud/edge/v1?TrustedClientToken=6A5AA1D4EAFF4E9FB37E23D68491D6F4",
+      "artifact:EdgeTTS.dll: s://api.msedgeservices.com/tts/cognitiveservices/voices/list",
+      "artifact:H.Pipes.dll: s://github.com/HavenDV/H.Pipes",
+      "artifact:H.Pipes.dll: \\\\.\\pipe\\",
+      "artifact:KodakkuAssist.dll: G:\\0"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: SigScanner",
+      "metadata:KodakkuAssist.dll: Dalamud.Hooking",
+      "metadata:KodakkuAssist.dll: HookFromAddress",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.UI.TestWindow.StartLockOnLoop+0x67: call KodakkuAssist.Data.Service.get_SigScanner: SigScanner",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.UI.TestWindow.StartLockOnLoop+0x76: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "artifact:KodakkuAssist.dll: Dalamud.Hooking",
+      "artifact:KodakkuAssist.dll: SigScanner",
+      "artifact:KodakkuAssist.dll: HookFromAddress"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "network",
+    "description": "References APIs that can listen for inbound local/network connections.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: TcpListener",
+      "artifact:KodakkuAssist.dll: TcpListener",
+      "artifact:KodakkuAssist.xml: TcpListener"
+    ],
+    "rule_id": "local.listener",
+    "severity": "caution",
+    "title": "Local server/listener"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: NativeLibrary.Load",
+      "metadata:KodakkuAssist.dll: DllImportAttribute",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.Tattoo.TattooNative.Get+0xa8: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "metadata:Microsoft.CodeAnalysis.CSharp.dll: DllImportAttribute",
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: DllImportAttribute",
+      "metadata:Microsoft.CodeAnalysis.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:Microsoft.CodeAnalysis.dll: DllImportAttribute",
+      "metadata:Microsoft.CodeAnalysis.dll: LoadLibrary"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MQTTnet.dll: http://www.digicert.com/CPS0",
+      "artifact:MQTTnet.Server.dll: http://www.digicert.com/CPS0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.0bda789b1ee3",
+    "severity": "caution",
+    "title": "Endpoint: www.digicert.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: http://scripts.sil.org/OFLhttp://scripts.sil.org/OFLOpen"
+    ],
+    "rule_id": "network.endpoint.insecure-http.3b59ee244423",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\win\\lib\\net8.0\\System.Speech.dll: http://schemas.microsoft.com/Speech/2003/03/PromptEngine"
+    ],
+    "rule_id": "network.endpoint.insecure-http.5113737f1bc2",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\win\\lib\\net8.0\\System.Speech.dll: http://schemas.microsoft.com/Speech/2002/06/SRGSExtensions"
+    ],
+    "rule_id": "network.endpoint.insecure-http.628eef02954c",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: http://www.microsoft.com0/",
+      "artifact:Microsoft.CodeAnalysis.dll: http://www.microsoft.com0/",
+      "artifact:NuGet.Versioning.dll: http://www.microsoft.com0/",
+      "artifact:System.IO.Hashing.dll: http://www.microsoft.com0/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.7b602439ebe0",
+    "severity": "caution",
+    "title": "Endpoint: www.microsoft.com0"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: http://www.adobe.com/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.91edd2e9a467",
+    "severity": "caution",
+    "title": "Endpoint: www.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: http://scripts.sil.org/OFL"
+    ],
+    "rule_id": "network.endpoint.insecure-http.9b1d00aaae2e",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MQTTnet.dll: http://ocsp.digicert.com0o/",
+      "artifact:MQTTnet.Server.dll: http://ocsp.digicert.com0o/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.b80d4039aa50",
+    "severity": "caution",
+    "title": "Endpoint: ocsp.digicert.com0o"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: http://fontello.com/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.be2e2c00410e",
+    "severity": "caution",
+    "title": "Endpoint: fontello.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MQTTnet.dll: http://ocsp.digicert.com0c/",
+      "artifact:MQTTnet.Server.dll: http://ocsp.digicert.com0c/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.c831a6f811e0",
+    "severity": "caution",
+    "title": "Endpoint: ocsp.digicert.com0c"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:runtimes\\win\\lib\\net8.0\\System.Speech.dll: http://www.w3.org/2000/xmlns/"
+    ],
+    "rule_id": "network.endpoint.insecure-http.d06315e1b027",
+    "severity": "caution",
+    "title": "Endpoint: www.w3.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: http://www.adobe.com/type/This"
+    ],
+    "rule_id": "network.endpoint.insecure-http.dc3c0d710b5a",
+    "severity": "caution",
+    "title": "Endpoint: www.adobe.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: http://json.schemastore.org/sarif-2.1.0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.e8b4a5cbf22e",
+    "severity": "caution",
+    "title": "Endpoint: json.schemastore.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: http://json.schemastore.org/sarif-1.0.0"
+    ],
+    "rule_id": "network.endpoint.insecure-http.fa0c83d25376",
+    "severity": "caution",
+    "title": "Endpoint: json.schemastore.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://rsms.me/https://rsms.me/This"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.08fdffcde6bb",
+    "severity": "caution",
+    "title": "Endpoint: rsms.me"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:EdgeTTS.dll: https://api.msedgeservices.com/tts/cognitiveservices/voices/list"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.5debc3ef5349",
+    "severity": "caution",
+    "title": "Endpoint: api.msedgeservices.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Module\\TTS\\EdgeTTS.dll: https://speech.platform.bing.com/consumer/speech/synthesize/readaloud/voices/list"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.66dd7f7519ac",
+    "severity": "caution",
+    "title": "Endpoint: speech.platform.bing.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://scripts.sil.org/OFLhttp://scripts.sil.org/OFLThinNotoSansSCWeight"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.82b91d5a7847",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://scripts.sil.org/OFL"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.887eaaed5775",
+    "severity": "caution",
+    "title": "Endpoint: scripts.sil.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: https://msdn.microsoft.com/query/roslyn.query"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.ce13eaccbf59",
+    "severity": "caution",
+    "title": "Endpoint: msdn.microsoft.com"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:EdgeTTS.dll: Socket.Connect",
+      "il:EdgeTTS.dll:<CreateWebSocketAsync>d__6.MoveNext+0x86: callvirt System.Net.WebSockets.ClientWebSocket.ConnectAsync: Socket.Connect",
+      "metadata:KodakkuAssist.dll: System.Net.Sockets",
+      "metadata:KodakkuAssist.dll: TcpClient",
+      "metadata:KodakkuAssist.dll: Socket.Connect",
+      "il:KodakkuAssist.dll:<ConnectAsync>d__37.MoveNext+0x156: newobj System.Net.Sockets.Socket..ctor: System.Net.Sockets",
+      "il:KodakkuAssist.dll:<ConnectAsync>d__37.MoveNext+0x15d: callvirt System.Net.Sockets.Socket.set_NoDelay: System.Net.Sockets",
+      "il:KodakkuAssist.dll:<ConnectAsync>d__37.MoveNext+0x1c4: callvirt System.Net.Sockets.Socket.ConnectAsync: System.Net.Sockets"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: System.Diagnostics.Process",
+      "metadata:KodakkuAssist.dll: ProcessStartInfo",
+      "metadata:KodakkuAssist.dll: ShellExecute",
+      "metadata:KodakkuAssist.dll: Process.Start",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.AuthFlow.OpenUrl+0x0: newobj System.Diagnostics.ProcessStartInfo..ctor: System.Diagnostics.Process",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.AuthFlow.OpenUrl+0x0: newobj System.Diagnostics.ProcessStartInfo..ctor: ProcessStartInfo",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.AuthFlow.OpenUrl+0x7: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: System.Diagnostics.Process",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.AuthFlow.OpenUrl+0x7: callvirt System.Diagnostics.ProcessStartInfo.set_FileName: ProcessStartInfo"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "metadata:KodakkuAssist.dll: Microsoft.Win32.Registry",
+      "metadata:KodakkuAssist.dll: RegistryKey",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.ReadKind+0x2d: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.ReadKind+0x2d: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.ReadKind+0x5c: call Microsoft.Win32.RegistryKey.GetValue: Microsoft.Win32.Registry",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.ReadKind+0x5c: call Microsoft.Win32.RegistryKey.GetValue: RegistryKey",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.WriteKind+0x28: callvirt Microsoft.Win32.RegistryKey.CreateSubKey: Microsoft.Win32.Registry",
+      "il:KodakkuAssist.dll:KodakkuAssist.Module.Verify.DeviceKey.WriteKind+0x28: callvirt Microsoft.Win32.RegistryKey.CreateSubKey: RegistryKey"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:EdgeTTS.dll: Directory.CreateDirectory",
+      "metadata:EdgeTTS.dll: WriteAllBytes",
+      "metadata:EdgeTTS.dll: File.Move",
+      "metadata:EdgeTTS.dll: File.Delete",
+      "metadata:EdgeTTS.dll: WriteAllText",
+      "il:EdgeTTS.dll:<GetOrCreateAudioFileAsync>d__33.MoveNext+0x173: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:EdgeTTS.dll:<GetOrCreateAudioFileAsync>d__33.MoveNext+0x285: call System.IO.File.WriteAllBytesAsync: WriteAllBytes",
+      "il:EdgeTTS.dll:<GetOrCreateAudioFileAsync>d__33.MoveNext+0x2f9: call System.IO.File.Move: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.json: https://raw.githubusercontent.com/Karlin-Z/DalamudPlugins/main/plugins/KodakkuAssist/icon.png"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.2b1bd766f0be",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MQTTnet.dll: https://github.com/dotnet/MQTTnet",
+      "artifact:MQTTnet.Server.dll: https://github.com/dotnet/MQTTnet"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.2b2976c29680",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NuGet.Versioning.dll: https://github.com/NuGet/NuGet.Client"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.2d5a96ab88a8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: https://github.com/dotnet/roslyn/issues/67592"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.2f1b858ecd88",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: https://github.com/dotnet/roslyn",
+      "artifact:Microsoft.CodeAnalysis.dll: https://github.com/dotnet/roslyn"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.351354630292",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://raw.githubusercontent.com/Karlin-Z/<redacted>/refs/heads/main/OnlineRepo.json"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.6f5a9bf12b69",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: https://github.com/dotnet/csharplang/issues/7009"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.7324b599ad11",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://github.com/Karlin-Z/<redacted>"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.844e9781cb85",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:MQTTnet.dll: https://github.com/dotnet/MQTTnet.git",
+      "artifact:MQTTnet.Server.dll: https://github.com/dotnet/MQTTnet.git"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.84cfaec8d281",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: https://github.com/dotnet/csharplang/issues/7009N"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.998cc3a3e5d9",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:System.IO.Hashing.dll: https://github.com/dotnet/runtime",
+      "artifact:System.Management.dll: https://github.com/dotnet/runtime",
+      "artifact:System.Speech.dll: https://github.com/dotnet/runtime",
+      "artifact:runtimes\\win\\lib\\net8.0\\System.Management.dll: https://github.com/dotnet/runtime"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.9f15c9767ba8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:NAudio.Asio.dll: https://github.com/naudio/NAudio",
+      "artifact:NAudio.Core.dll: https://github.com/naudio/NAudio",
+      "artifact:NAudio.dll: https://github.com/naudio/NAudio",
+      "artifact:NAudio.Midi.dll: https://github.com/naudio/NAudio"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.acd34a308b7d",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.CSharp.dll: https://github.com/dotnet/roslyn/issues/70609X"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.b1b1e52b473e",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: https://github.com/dotnet/roslyn/issues/63440"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.cb6335723c68",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TSS.Net.dll: https://github.com/microsoft/TSS.MSR0",
+      "artifact:runtimes\\linux-arm\\lib\\netcoreapp2.0\\TSS.Net.dll: https://github.com/microsoft/TSS.MSR0",
+      "artifact:runtimes\\linux-musl-x64\\lib\\netcoreapp2.1\\TSS.Net.dll: https://github.com/microsoft/TSS.MSR0",
+      "artifact:runtimes\\linux-x64\\lib\\netcoreapp2.0\\TSS.Net.dll: https://github.com/microsoft/TSS.MSR0"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.cf2cd89c71ef",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:KodakkuAssist.dll: https://github.com/rsms/inter"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.d09a0fb56f7e",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:H.Formatters.dll: https://github.com/HavenDV/H.Pipes",
+      "artifact:H.Formatters.System.Text.Json.dll: https://github.com/HavenDV/H.Pipes",
+      "artifact:H.Pipes.dll: https://github.com/HavenDV/H.Pipes"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.e8e3cc2a2de6",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:Microsoft.CodeAnalysis.dll: https://github.com/dotnet/roslyn/issues/70609"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f0697fe68c5e",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:EdgeTTS.dll: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x0: newobj System.Net.Http.HttpClientHandler..ctor: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x7: callvirt System.Net.Http.HttpClientHandler.set_AutomaticDecompression: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x12: callvirt System.Net.Http.HttpClientHandler.set_Proxy: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x19: callvirt System.Net.Http.HttpClientHandler.set_UseProxy: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x1f: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:EdgeTTS.Network.VoiceCatalog.CreateClient+0x2d: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:EdgeTTS.dll:<FetchAsync>d__2.MoveNext+0xc0: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

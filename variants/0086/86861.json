@@ -1,0 +1,4936 @@
+{
+  "analysis": {
+    "analysisId": "8e8585a6cf33da701d756c74af588354bbfc9d75040940515cc78ebb74a8c38f",
+    "artifactSha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+    "path": "artifacts/5e/5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45/analyses/8e8585a6cf33da701d756c74af588354bbfc9d75040940515cc78ebb74a8c38f",
+    "recordCount": 36720
+  },
+  "current": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+    "artifact_url": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+    "assembly_version": "1.15.0.23",
+    "automation_capabilities_json": [],
+    "automation_level": "observational",
+    "capabilities_json": [
+      "Download/execute potential",
+      "Dynamic code loading",
+      "Endpoint: discord.gg",
+      "Endpoint: docs.protobuf-net.dev",
+      "Endpoint: github.com",
+      "Endpoint: i.imgur.com",
+      "Endpoint: stackoverflow.com",
+      "Endpoint: v2.xivapi.com",
+      "Endpoint: www.microsoft.com0",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Hard-coded external file access",
+      "Local server/listener",
+      "Native/PInvoke",
+      "Network access",
+      "Process execution",
+      "Raw sockets"
+    ],
+    "caution_count": 15,
+    "critical_count": 0,
+    "error": "",
+    "findings_json": [
+      {
+        "category": "compound",
+        "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+        "evidence": [],
+        "ruleId": "compound.network-execute",
+        "severity": "high",
+        "title": "Network plus process execution"
+      },
+      {
+        "category": "process",
+        "description": "References APIs that can launch external programs or shell commands.",
+        "evidence": [
+          "artifact:MessagePack.dll: System.Diagnostics.Process",
+          "artifact:MessagePack.dll: ProcessStartInfo",
+          "metadata:TinyIpc.dll: System.Diagnostics.Process",
+          "il:TinyIpc.dll:TinyIpc.TinyIpcOptions..ctor+0x1: call System.Diagnostics.Process.GetCurrentProcess: System.Diagnostics.Process",
+          "il:TinyIpc.dll:TinyIpc.TinyIpcOptions..ctor+0x6: callvirt System.Diagnostics.Process.get_ProcessName: System.Diagnostics.Process",
+          "artifact:TinyIpc.dll: System.Diagnostics.Process",
+          "metadata:XivIpc.dll: System.Diagnostics.Process",
+          "metadata:XivIpc.dll: ProcessStartInfo"
+        ],
+        "ruleId": "process.launch",
+        "severity": "caution",
+        "title": "Process execution"
+      },
+      {
+        "category": "network",
+        "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+        "evidence": [
+          "metadata:XivIpc.dll: System.Net.Sockets",
+          "metadata:XivIpc.dll: Socket.Connect",
+          "il:XivIpc.dll:XivIpc.Messaging.LinuxBrokerInterop.GetRawFd+0x1: callvirt System.Net.Sockets.Socket.get_Handle: System.Net.Sockets",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.CanConnect+0xe: newobj System.Net.Sockets.Socket..ctor: System.Net.Sockets",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.CanConnect+0x1a: callvirt System.Net.Sockets.Socket.set_ReceiveTimeout: System.Net.Sockets",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.CanConnect+0x25: callvirt System.Net.Sockets.Socket.set_SendTimeout: System.Net.Sockets",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.CanConnect+0x2c: newobj System.Net.Sockets.UnixDomainSocketEndPoint..ctor: System.Net.Sockets",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.CanConnect+0x31: callvirt System.Net.Sockets.Socket.Connect: System.Net.Sockets"
+        ],
+        "ruleId": "network.socket",
+        "severity": "caution",
+        "title": "Raw socket access"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/contract_first"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.f46235c77f1d",
+        "severity": "caution",
+        "title": "Endpoint: docs.protobuf-net.dev"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:GameChest.json: https://i.imgur.com/WECX7n9.png"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.f0050d7d4879",
+        "severity": "caution",
+        "title": "Endpoint: i.imgur.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:ZuneCommon.dll: https://v2.xivapi.com/api/asset/ui/icon/"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.db9070db6028",
+        "severity": "caution",
+        "title": "Endpoint: v2.xivapi.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://stackoverflow.com/q/11564914/23354"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.cb0f497faf1a",
+        "severity": "caution",
+        "title": "Endpoint: stackoverflow.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/exp/{0"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.8cfa2979e750",
+        "severity": "caution",
+        "title": "Endpoint: docs.protobuf-net.dev"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://stackoverflow.com/q/2152978/23354"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.276522ffc865",
+        "severity": "caution",
+        "title": "Endpoint: stackoverflow.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://docs.protobuf-net.dev/exp/{0}&"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.0e0c07a7a3c4",
+        "severity": "caution",
+        "title": "Endpoint: docs.protobuf-net.dev"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:Microsoft.Extensions.DependencyInjection.Abstractions.dll: http://www.microsoft.com0/",
+          "artifact:Microsoft.Extensions.Logging.Abstractions.dll: http://www.microsoft.com0/",
+          "artifact:Microsoft.Extensions.Options.dll: http://www.microsoft.com0/",
+          "artifact:Microsoft.Extensions.Primitives.dll: http://www.microsoft.com0/"
+        ],
+        "ruleId": "network.endpoint.insecure-http.7b602439ebe0",
+        "severity": "caution",
+        "title": "Endpoint: www.microsoft.com0"
+      },
+      {
+        "category": "native",
+        "description": "References P/Invoke or dynamic native library loading.",
+        "evidence": [
+          "metadata:Microsoft.Extensions.DependencyInjection.Abstractions.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:Microsoft.Extensions.Logging.Abstractions.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:Microsoft.Extensions.Options.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:Microsoft.Extensions.Primitives.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:System.Diagnostics.DiagnosticSource.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:System.IO.Pipelines.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:System.Memory.Data.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:System.Text.Encodings.Web.dll: System.Runtime.InteropServices.DllImport"
+        ],
+        "ruleId": "native.pinvoke",
+        "severity": "caution",
+        "title": "Unmanaged/native API access"
+      },
+      {
+        "category": "network",
+        "description": "References APIs that can listen for inbound local/network connections.",
+        "evidence": [
+          "metadata:ZuneCommon.dll: TcpListener",
+          "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer..ctor+0x65: newobj System.Net.Sockets.TcpListener..ctor: TcpListener",
+          "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.get_Port+0x1a: callvirt System.Net.Sockets.TcpListener.get_LocalEndpoint: TcpListener",
+          "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.Start+0x6: callvirt System.Net.Sockets.TcpListener.Start: TcpListener",
+          "il:ZuneCommon.dll:ZuneCommon.Web.HttpServer.Dispose+0x26: callvirt System.Net.Sockets.TcpListener.Stop: TcpListener",
+          "il:ZuneCommon.dll:<AcceptLoopAsync>d__19.MoveNext+0x42: callvirt System.Net.Sockets.TcpListener.AcceptTcpClientAsync: TcpListener",
+          "artifact:ZuneCommon.dll: TcpListener",
+          "artifact:ZuneCommon.xml: HttpListener"
+        ],
+        "ruleId": "local.listener",
+        "severity": "caution",
+        "title": "Local server/listener"
+      },
+      {
+        "category": "game-memory",
+        "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+        "evidence": [
+          "metadata:GameChest.dll: Dalamud.Hooking",
+          "artifact:GameChest.dll: Dalamud.Hooking",
+          "metadata:ZuneCommon.dll: SigScanner",
+          "artifact:ZuneCommon.dll: SigScanner"
+        ],
+        "ruleId": "game.hooking",
+        "severity": "caution",
+        "title": "Game memory/signature hooking"
+      },
+      {
+        "category": "filesystem",
+        "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+        "evidence": [
+          "artifact:GameChest.dll: s://github.com/zunetrix/GameChest",
+          "artifact:GameChest.dll: s://discord.gg/BTsHyBzGsN",
+          "artifact:MessagePack.dll: s://github.com/Cysharp/MessagePack-CSharp",
+          "artifact:XivIpc.dll: /etc/group",
+          "artifact:ZuneCommon.dll: s://github.com/zunetrix/ZuneCommon.git",
+          "artifact:ZuneCommon.dll: s://[a-zA-Z0-9\\-]+\\.(?:trycloudflare\\.com|cloudflareaccess\\.com|ngrok(?:-free)?\\.(?:app|io|dev))[^\\s]*",
+          "artifact:ZuneCommon.dll: D:\\Tools\\{0}.exe",
+          "artifact:ZuneCommon.dll: Z:\\usr\\bin\\{0}"
+        ],
+        "ruleId": "filesystem.external-path",
+        "severity": "caution",
+        "title": "Hard-coded external file path"
+      },
+      {
+        "category": "dynamic-code",
+        "description": "References APIs that can load code dynamically at runtime.",
+        "evidence": [
+          "metadata:MessagePack.dll: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x42: newobj System.Reflection.Emit.DynamicMethod..ctor: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x48: callvirt System.Reflection.Emit.DynamicMethod.GetILGenerator: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x54: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x70: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x7c: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x87: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+          "il:MessagePack.dll:FieldSlot`1.CreateSetter+0x4f: newobj System.Reflection.Emit.DynamicMethod..ctor: Reflection.Emit"
+        ],
+        "ruleId": "dynamic.assembly",
+        "severity": "caution",
+        "title": "Dynamic assembly loading"
+      },
+      {
+        "category": "network",
+        "description": "References HTTP/network client APIs.",
+        "evidence": [
+          "artifact:Microsoft.Extensions.Options.dll: WebRequest",
+          "artifact:Microsoft.Extensions.Options.dll: HttpWebRequest",
+          "metadata:XivIpc.dll: System.Net.Http.HttpClient",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager.DownloadNativeHostArchive+0xb: callvirt System.Net.Http.HttpClient.GetAsync: System.Net.Http.HttpClient",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager..cctor+0xc: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+          "il:XivIpc.dll:XivIpc.Messaging.UnixSidecarProcessManager..cctor+0x1a: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient"
+        ],
+        "ruleId": "network.http",
+        "severity": "informational",
+        "title": "Network access"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:ZuneCommon.dll: https://github.com/zunetrix/ZuneCommon.git"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.f61b90beecf3",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:XivIpc.dll: https://github.com/pffxivtools/<redacted>/releases/latest/download/XivIpc.NativeHost-linux-x64.tar.gz"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.e9a2c712f0ae",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:Microsoft.Extensions.DependencyInjection.Abstractions.dll: https://github.com/dotnet/dotnet",
+          "artifact:Microsoft.Extensions.Logging.Abstractions.dll: https://github.com/dotnet/dotnet",
+          "artifact:Microsoft.Extensions.Options.dll: https://github.com/dotnet/dotnet",
+          "artifact:Microsoft.Extensions.Primitives.dll: https://github.com/dotnet/dotnet"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.c2aa6da77912",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:MessagePack.dll: https://github.com/Cysharp/MessagePack-CSharp"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.b89cb35b2f94",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:protobuf-net.Core.dll: https://github.com/protobuf-net/protobuf-net",
+          "artifact:protobuf-net.dll: https://github.com/protobuf-net/protobuf-net"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.810c99f036fe",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:SerializerFoundation.dll: https://github.com/Cysharp/SerializerFoundation"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.7db9d9e57839",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:XivIpc.dll: https://github.com/pffxivtools/<redacted>"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.75b17b424f6d",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:GameChest.dll: https://github.com/zunetrix/GameChest"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.2cf9a774266b",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TinyIpc.dll: https://github.com/steamcore/TinyIpc.git"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.1e1ff2a64bcd",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:GameChest.json: https://github.com/zunetrix/GameChest"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.03e7e1232206",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal Discord community invite; this is not evidence of a network data transfer. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:GameChest.dll: https://discord.gg/BTsHyBzGsN"
+        ],
+        "ruleId": "network.endpoint.community-invite.f0a125fc6738",
+        "severity": "informational",
+        "title": "Community invite: Discord"
+      },
+      {
+        "category": "filesystem",
+        "description": "References APIs commonly used to create, modify, move, or delete files.",
+        "evidence": [
+          "metadata:XivIpc.dll: FileStream",
+          "metadata:XivIpc.dll: Directory.CreateDirectory",
+          "metadata:XivIpc.dll: File.Move",
+          "metadata:XivIpc.dll: WriteAllText",
+          "metadata:XivIpc.dll: File.Delete",
+          "metadata:XivIpc.dll: Directory.Delete",
+          "il:XivIpc.dll:XivIpc.Messaging.BrokeredChannelJournal.Create+0x27: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+          "il:XivIpc.dll:XivIpc.Messaging.BrokeredChannelJournal.Create+0x37: call XivIpc.Messaging.BrokeredChannelJournal.OpenFileStream: FileStream"
+        ],
+        "ruleId": "filesystem.write",
+        "severity": "informational",
+        "title": "Filesystem write access"
+      }
+    ],
+    "high_count": 1,
+    "highest_severity": "high",
+    "informational_count": 13,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-b4784a5311373188",
+      "artifactBytes": 1880667,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "1.15.0.23",
+        "artifactBytes": 1880667,
+        "artifactSha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+        "catalogAssemblyVersion": "1.15.0.23",
+        "manifestInternalName": "GameChest",
+        "manifestPath": "GameChest.json",
+        "manifestRepositoryUrl": "https://github.com/zunetrix/GameChest",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1178124418/cc86ae2e-1f69-4d47-afa3-62d2c2029948?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-30T04%3A36%3A32Z&rscd=attachment%3B+filename%3DGameChest-1.15.0.23.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-30T03%3A35%3A38Z&ske=2026-12-30T04%3A36%3A32Z&sks=b&skv=2018-11-09&sig=wsdTharcZqNRFRkFoVQkvMV6CsTTKkRmYliJxHiCt4A%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODYwMjA1MywibmJmIjoxNzk4NjAxNzUzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.7sW5peXyR5jOMHGxWZneymQz0i_atpKKHrbhINuLMqI&response-content-disposition=attachment%3B%20filename%3DGameChest-1.15.0.23.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [],
+        "level": "observational"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "behavior.download-execute",
+            "label": "Download/execute potential",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-state",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.chat.read",
+            "label": "Game chat read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-state",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.state.read",
+            "label": "Game state read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.listener",
+            "label": "Local/network listener",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.socket",
+            "label": "Raw socket access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 15,
+          "observedConcreteDestinationCount": 6,
+          "observedDestinationWithoutProfileCount": 6,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 15,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Download/execute potential",
+        "Dynamic code loading",
+        "Endpoint: discord.gg",
+        "Endpoint: docs.protobuf-net.dev",
+        "Endpoint: github.com",
+        "Endpoint: i.imgur.com",
+        "Endpoint: stackoverflow.com",
+        "Endpoint: v2.xivapi.com",
+        "Endpoint: www.microsoft.com0",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Hard-coded external file access",
+        "Local server/listener",
+        "Native/PInvoke",
+        "Network access",
+        "Process execution",
+        "Raw sockets"
+      ],
+      "capabilityIds": [
+        "behavior.download-execute",
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.chat.read",
+        "game.memory.read",
+        "game.state.read",
+        "native.interop",
+        "network.http",
+        "network.listener",
+        "network.outbound",
+        "network.socket",
+        "process.execute",
+        "process.inspect"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 15,
+        "critical": 0,
+        "high": 1,
+        "informational": 13
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 267,
+          "exactVersionObservedCount": 260,
+          "families": {
+            "managed-assembly": 244,
+            "native": 7,
+            "nuget": 16
+          },
+          "fingerprint": "99d84f883aed72fd5ba66c901d425dca1ef1b4169aa1b35ec776e55ee9521918",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 13,
+            "platformLibrary": 24
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "Medium",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "DwmGetWindowAttribute",
+              "library": "dwmapi.dll",
+              "managedName": "DwmGetWindowAttribute",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "CloseHandle",
+              "library": "kernel32.dll",
+              "managedName": "CloseHandle",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "chmod",
+              "library": "libc",
+              "managedName": "chmod",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "chown",
+              "library": "libc",
+              "managedName": "chown",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "close",
+              "library": "libc",
+              "managedName": "close",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "fchmod",
+              "library": "libc",
+              "managedName": "fchmod",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "ftruncate",
+              "library": "libc",
+              "managedName": "ftruncate",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "lseek",
+              "library": "libc",
+              "managedName": "lseek",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "mmap",
+              "library": "libc",
+              "managedName": "mmap",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "munmap",
+              "library": "libc",
+              "managedName": "munmap",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "shm_open",
+              "library": "libc",
+              "managedName": "shm_open",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "shm_unlink",
+              "library": "libc",
+              "managedName": "shm_unlink",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "syscall",
+              "library": "libc",
+              "managedName": "syscall",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "NtQueryInformationProcess",
+              "library": "ntdll.dll",
+              "managedName": "NtQueryInformationProcess",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "NtQueryObject",
+              "library": "ntdll.dll",
+              "managedName": "NtQueryObject",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EmptyWorkingSet",
+              "library": "psapi.dll",
+              "managedName": "EmptyWorkingSet",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "getsockopt",
+              "library": "TinyIpcLinuxLibc",
+              "managedName": "getsockopt",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EnumDisplayMonitors",
+              "library": "user32.dll",
+              "managedName": "EnumDisplayMonitors",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EnumWindows",
+              "library": "user32.dll",
+              "managedName": "EnumWindows",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetAsyncKeyState",
+              "library": "user32.dll",
+              "managedName": "GetAsyncKeyState",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetClassName",
+              "library": "user32.dll",
+              "managedName": "GetClassName",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetForegroundWindow",
+              "library": "user32.dll",
+              "managedName": "GetForegroundWindow",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetKeyboardState",
+              "library": "user32.dll",
+              "managedName": "GetKeyboardState",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetMonitorInfo",
+              "library": "user32.dll",
+              "managedName": "GetMonitorInfo",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 19,
+            "observed": 232,
+            "required": 16
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 251,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 16,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 19,
+            "observed": 232,
+            "optional": 0,
+            "required": 16,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 267
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 18,
+          "destinationsUndetermined": false,
+          "hostCount": 11,
+          "hosts": [
+            {
+              "classifications": [
+                "documentation-reference"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "aka.ms",
+              "literalCount": 3,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "certificate-infrastructure"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "crl.microsoft.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "community-invite"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "discord.gg",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 3,
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "literalCount": 3,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 10,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 10,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "documentation-reference"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "learn.microsoft.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 2,
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "certificate-infrastructure"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "www.microsoft.com",
+              "literalCount": 7,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 32,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {
+            "managedCallSites": 72810
+          },
+          "truncated": true
+        },
+        "networkEndpoints": [
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/<redacted>"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/binaryformatter"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/dotnet-warnings/{0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "crl.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://crl.microsoft.com/pki/crl/products/MicRooCerAut2011_2011_03_22.crl0^"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "crl.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z"
+          },
+          {
+            "classification": "community-invite",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "discord.gg",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "community invite",
+            "url": "https://discord.gg/BTsHyBzGsN"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/contract_first"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/exp/{0"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/exp/{0}&"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/Cysharp/MessagePack-CSharp"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/Cysharp/SerializerFoundation"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/dotnet/dotnet"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/pffxivtools/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/pffxivtools/<redacted>/releases/latest/download/XivIpc.NativeHost-linux-x64.tar.gz"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/protobuf-net/protobuf-net"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/steamcore/TinyIpc.git"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/GameChest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/GameChest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/ZuneCommon.git"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "i.imgur.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "unrecognised public host",
+            "url": "https://i.imgur.com/WECX7n9.png"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "learn.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "stackoverflow.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://stackoverflow.com/q/11564914/23354"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "stackoverflow.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://stackoverflow.com/q/2152978/23354"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "v2.xivapi.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://v2.xivapi.com/api/asset/ui/icon/"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pki/certs/MicRooCerAut2011_2011_03_22.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/Docs/Repository.htm0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/certs/Microsoft%20Code%20Signing%20PCA%202024.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/crl/Microsoft%20Code%20Signing%20PCA%202024.crl0m"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l"
+          },
+          {
+            "classification": "insecure-http",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "www.microsoft.com0",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unencrypted web traffic",
+            "url": "http://www.microsoft.com0/"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+        "internalName": "GameChest",
+        "manifestVersion": "1.15.0.23",
+        "observationId": 140621,
+        "observationKey": "manifest-1f966a6e7e52e629be18a6ec424f",
+        "repositoryUrl": "https://github.com/zunetrix/GameChest",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 86861
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 19,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 22,
+        "uncompressedBytes": 4395770
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-b4784a5311373188",
+        "attemptId": "attempt-v2-30af86e4b9ba4804",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-7589d86d932f0b1c",
+        "definitionsRevision": "defs-v1-3942d3c9c696288e",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-86861",
+        "queueSeedRevision": "queue-seed-v2-b1b0681fa76fa7da",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-2a5760ea369f2756",
+        "targetFingerprint": "artifact-target-v2-bbc241d325cd32159a0d",
+        "variantId": 86861,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2026-12-30T03:35:53Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/zunetrix/GameChest"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/zunetrix/GameChest",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 4,
+    "scanned_at_utc": "2026-12-30T03:35:53Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_repository": "https://github.com/zunetrix/GameChest",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 86861
+  },
+  "derived": {
+    "dependencyDrift": [],
+    "scanLineage": {
+      "artifact_changed": 0,
+      "assembly_version_changed": 0,
+      "change_basis": "baseline",
+      "current_artifact_sha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+      "current_assembly_version": "1.15.0.23",
+      "current_scan_id": 4,
+      "current_scanner_version": "2.15.0",
+      "current_source_commit": "",
+      "detected_at_utc": "2026-12-30T03:35:58Z",
+      "previous_artifact_sha256": "",
+      "previous_assembly_version": "",
+      "previous_scan_id": null,
+      "previous_scanner_version": "",
+      "previous_source_commit": "",
+      "scanner_changed": 0,
+      "source_changed": 0,
+      "variant_id": 86861
+    },
+    "sourceArtifactComparison": {
+      "artifact_dependency_count": 93,
+      "artifact_only_count": 93,
+      "artifact_only_json": [
+        {
+          "componentKey": "assembly:dalamud",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "15.0.4.3"
+          ]
+        },
+        {
+          "componentKey": "assembly:dalamud.bindings.imgui",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud.Bindings.ImGui",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:ffxivclientstructs",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "FFXIVClientStructs",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.58.1.9564"
+          ]
+        },
+        {
+          "componentKey": "assembly:gamechest",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly"
+          ],
+          "name": "GameChest",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "1.15.0.23"
+          ]
+        },
+        {
+          "componentKey": "assembly:interopgenerator.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "InteropGenerator.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina.excel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina.Excel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:messagepack",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "MessagePack",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.csharp",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.CSharp",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.extensions.dependencyinjection.abstractions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.extensions.logging.abstractions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Extensions.Logging.Abstractions",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.extensions.options",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Extensions.Options",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.extensions.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Extensions.Primitives",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.io.recyclablememorystream",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.IO.RecyclableMemoryStream",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.0.1.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.win32.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Win32.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:newtonsoft.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Newtonsoft.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "13.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:protobuf-net",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "protobuf-net",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "3.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:protobuf-net.core",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "protobuf-net.Core",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "3.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:serializerfoundation",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "SerializerFoundation",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "1.4.2.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.concurrent",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Concurrent",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.immutable",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Immutable",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.nongeneric",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.NonGeneric",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.specialized",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Specialized",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.componentmodel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.ComponentModel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.componentmodel.annotations",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.ComponentModel.Annotations",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.componentmodel.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.ComponentModel.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.diagnosticsource",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.DiagnosticSource",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.process",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.Process",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.stacktrace",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.StackTrace",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.tracing",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.Tracing",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.formats.tar",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Formats.Tar",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.memorymappedfiles",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.MemoryMappedFiles",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.pipelines",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Pipelines",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq.expressions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq.Expressions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.memory",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Memory",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.memory.data",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "System.Memory.Data",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "11.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.http",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Http",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.sockets",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Sockets",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.websockets",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.WebSockets",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.websockets.client",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.WebSockets.Client",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.numerics.vectors",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Numerics.Vectors",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.objectmodel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.ObjectModel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection.emit",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection.Emit",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection.emit.ilgeneration",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection.Emit.ILGeneration",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection.emit.lightweight",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection.Emit.Lightweight",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.interopservices",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.InteropServices",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.intrinsics",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Intrinsics",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.loader",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Loader",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.numerics",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Numerics",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.serialization.formatters",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Serialization.Formatters",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.serialization.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Serialization.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.security.cryptography",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Security.Cryptography",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.encoding.extensions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Encoding.Extensions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.encodings.web",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Encodings.Web",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "11.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Json",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "11.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.regularexpressions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.RegularExpressions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "8.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.channels",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Channels",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.thread",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Thread",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.threadpool",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.ThreadPool",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.xml.readerwriter",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Xml.ReaderWriter",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "8.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:tinyipc",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "TinyIpc",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "6.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:xivipc",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "XivIpc",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "0.0.8.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:zunecommon",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "ZuneCommon",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "1.15.0.23"
+          ]
+        },
+        {
+          "componentKey": "native:dwmapi",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "dwmapi.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:kernel32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "kernel32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:libc",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "libc",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:ntdll",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "ntdll.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:psapi",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "psapi.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:tinyipclinuxlibc",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "TinyIpcLinuxLibc",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:user32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "user32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "nuget:messagepack",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "MessagePack",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:microsoft.extensions.dependencyinjection.abstractions",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "Microsoft.Extensions.DependencyInjection.Abstractions",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:microsoft.extensions.logging.abstractions",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "Microsoft.Extensions.Logging.Abstractions",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:microsoft.extensions.options",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "Microsoft.Extensions.Options",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:microsoft.extensions.primitives",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "Microsoft.Extensions.Primitives",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:microsoft.io.recyclablememorystream",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "Microsoft.IO.RecyclableMemoryStream",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.0.1"
+          ]
+        },
+        {
+          "componentKey": "nuget:protobuf-net",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "protobuf-net",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "3.4.51"
+          ]
+        },
+        {
+          "componentKey": "nuget:protobuf-net.core",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "protobuf-net.Core",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "3.4.51"
+          ]
+        },
+        {
+          "componentKey": "nuget:serializerfoundation",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "SerializerFoundation",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "1.4.2"
+          ]
+        },
+        {
+          "componentKey": "nuget:system.diagnostics.diagnosticsource",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "System.Diagnostics.DiagnosticSource",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:system.io.pipelines",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "System.IO.Pipelines",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.1"
+          ]
+        },
+        {
+          "componentKey": "nuget:system.memory.data",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "System.Memory.Data",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:system.text.encodings.web",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "System.Text.Encodings.Web",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.1"
+          ]
+        },
+        {
+          "componentKey": "nuget:system.text.json",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "System.Text.Json",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "11.0.1"
+          ]
+        },
+        {
+          "componentKey": "nuget:tinyipc",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "TinyIpc",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "6.0.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:xivipc",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "XivIpc",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "0.0.8"
+          ]
+        }
+      ],
+      "artifact_project_sha256": "",
+      "compared_at_utc": "2026-12-30T03:35:58Z",
+      "comparison_id": 4,
+      "comparison_status": "source-unavailable",
+      "matched_component_count": 0,
+      "requirement_mismatch_count": 0,
+      "requirement_mismatches_json": [],
+      "scan_id": 4,
+      "source_available": 0,
+      "source_dependency_count": 0,
+      "source_only_count": 0,
+      "source_only_json": [],
+      "source_project_sha256": "",
+      "variant_id": 86861,
+      "version_mismatch_count": 0,
+      "version_mismatches_json": []
+    }
+  },
+  "derivedEvidence": {
+    "advisoryMatches": {
+      "files": [
+        {
+          "bytes": 9038,
+          "encoding": "json",
+          "path": "derived/variants/0086/86861/advisory-matches.json",
+          "recordDigest": "33b9af4d1571a207c1e32dbfe03880805f05e001207f880d6aa388f93b6c9fcd",
+          "records": 16,
+          "sha256": "1ba0af85e74bdb344e3a0988930913ba71b6b435798d4aa781caa929141b3c96"
+        }
+      ],
+      "recordDigest": "33b9af4d1571a207c1e32dbfe03880805f05e001207f880d6aa388f93b6c9fcd",
+      "records": 16
+    },
+    "dependencyIssues": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0086/86861/dependency-issues.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyResolutions": {
+      "files": [
+        {
+          "bytes": 258920,
+          "encoding": "json",
+          "path": "derived/variants/0086/86861/dependency-resolutions.json",
+          "recordDigest": "ce37bead0f9cbb7488af1f064a9c8ebb1c2898a93b46837ba172a22260cd87b1",
+          "records": 267,
+          "sha256": "9b4f7ae5dc09b3768856eb4ae745b1b7f36086d609ff06fab67467ccef69a8f0"
+        }
+      ],
+      "recordDigest": "ce37bead0f9cbb7488af1f064a9c8ebb1c2898a93b46837ba172a22260cd87b1",
+      "records": 267
+    },
+    "sourceAnalysisCache": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0086/86861/source-analysis-cache.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "formatVersion": 2,
+  "lifecycle": {
+    "catalogRevision": "cat-v1-012194333e4a78da",
+    "identityFingerprint": "4c7b619426404398a5d0da9e55ffec13181307ba5dc742bb80f0e17f1c183f6e",
+    "schema": "omega.security-evidence.variant-lifecycle.v1",
+    "state": "active"
+  },
+  "observations": {
+    "collections": {
+      "artifactIdentity": {
+        "backingDataset": "artifactIdentity",
+        "collectionSchema": "omega.sigmascope.observation.artifact-identity.v1",
+        "completeness": "retained",
+        "recordDigest": "46a2ac60de078f1a4ec4b456631bd73dd0f744c5a68ce8b48e6f6b96e89baecc",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "binaryClassifications": {
+        "backingDataset": "binaryClassifications",
+        "collectionSchema": "omega.sigmascope.observation.binary-classifications.v1",
+        "completeness": "retained",
+        "recordDigest": "cf2367b66acd8971d1f433a5c019f770160d0890ab1de0e0cfcd90967a064f74",
+        "records": 19,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "dependencies": {
+        "backingDataset": "dependencies",
+        "collectionSchema": "omega.sigmascope.observation.dependencies.v1",
+        "completeness": "retained",
+        "recordDigest": "f49bfdc0e51bc37d1c909c35f6e3dc5a1f96530ed70c7d06dd969a8efc8248b0",
+        "records": 267,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "developerProfile": {
+        "backingDataset": "compact-report",
+        "collectionSchema": "omega.sigmascope.input.developer-profile.v1",
+        "completeness": "retained-summary",
+        "recordDigest": "a2662eabea248e62f1e60f536f005467592a1336d237fcf21b36074f72b904ca",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "developer-claim",
+        "srlEligible": true
+      },
+      "ipcIntegrations": {
+        "backingDataset": "ipc",
+        "collectionSchema": "omega.sigmascope.observation.ipc.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedAssemblies": {
+        "backingDataset": "assemblies",
+        "collectionSchema": "omega.sigmascope.observation.managed-assemblies.v1",
+        "completeness": "retained",
+        "recordDigest": "76a328f8056fd282cc3ca0738b910890b50306f00eacdafed967f1302db10e6e",
+        "records": 19,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedCallSites": {
+        "backingDataset": "calls",
+        "collectionSchema": "omega.sigmascope.observation.managed-calls.v1",
+        "completeness": "retained",
+        "recordDigest": "5a89bc48db8001c57940f068fadd37621d4eb74c35e51ed45031657cc4822364",
+        "records": 20000,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedReachability": {
+        "backingDataset": "reachability",
+        "collectionSchema": "omega.sigmascope.observation.managed-reachability.v1",
+        "completeness": "retained",
+        "recordDigest": "e06bcde451864c6b3f54f1467a127942774daedd270baf3f16fbc060343ee4ce",
+        "records": 3867,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedSymbols": {
+        "backingDataset": "symbols",
+        "collectionSchema": "omega.sigmascope.observation.managed-symbols.v1",
+        "completeness": "retained",
+        "recordDigest": "ced9314e535c9329334ad31262b385db82ce6e121974ce63ea8b25da83d3b3b0",
+        "records": 11719,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "manifestObservation": {
+        "backingDataset": "manifestObservation",
+        "collectionSchema": "omega.sigmascope.observation.manifest.v1",
+        "completeness": "retained",
+        "recordDigest": "1b46222e5001086d18cbc31f235e513276b3230466924e8c137ca29af7e947e6",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "namespaceImports": {
+        "backingDataset": "imports",
+        "collectionSchema": "omega.sigmascope.observation.namespace-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "nativeImports": {
+        "backingDataset": "nativeImports",
+        "collectionSchema": "omega.sigmascope.observation.native-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "d1015bc7532d1df16237ea4f1af4bd425a1c5341a9674d6fa672be646d211d09",
+        "records": 37,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "networkEndpoints": {
+        "backingDataset": "networkEndpoints",
+        "collectionSchema": "omega.sigmascope.observation.network-endpoints.v1",
+        "completeness": "retained",
+        "recordDigest": "5c96e330ae0fe384a8c8c28d64ee5c5c3cddf9a6fcaa46a1d22d003830c9113d",
+        "records": 32,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "secondarySecurity": {
+        "backingDataset": "secondarySecurity",
+        "collectionSchema": "omega.sigmascope.observation.secondary-security.v1",
+        "completeness": "retained",
+        "recordDigest": "4c0977e5e0a9c42f84c82f93809e5d3b758d7be2b1ce1abbe0e9c5848f78a81e",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "hygiene-evidence",
+        "srlEligible": true
+      },
+      "sourceAttribution": {
+        "backingDataset": "sourceAttribution",
+        "collectionSchema": "omega.sigmascope.observation.source-attribution.v1",
+        "completeness": "retained",
+        "recordDigest": "4252219282bee08342084bcb7def2972baa4b4d0df2afd2932c1b4c81c58cdba",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "sourceFiles": {
+        "backingDataset": "sourceFiles",
+        "collectionSchema": "omega.sigmascope.observation.source-files.v1",
+        "completeness": "retained",
+        "recordDigest": "f82505eac006b720eb5242122a6bd7565faa397efc31e5690093fcb970701c59",
+        "records": 3,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "staticPatternMatches": {
+        "backingDataset": "staticPatternMatches",
+        "collectionSchema": "omega.sigmascope.observation.static-pattern-matches.v1",
+        "completeness": "retained",
+        "recordDigest": "1ab31e217d96be132f9648b9b61a9d55eab5ac704a19bfa98f370657b8d2d995",
+        "records": 645,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      }
+    },
+    "contractRevision": "observations-v1-1e78d17eb03ed5c4",
+    "legacyCompatibility": false,
+    "missingCollections": [
+      "sourceBuildEdges",
+      "sourceBuildEnvironment",
+      "sourceBuildInputs",
+      "sourceBuildProjects",
+      "sourceConditions",
+      "sourceDataFlow",
+      "sourceDependencyDeclarations",
+      "sourceFlowEdges",
+      "sourceOperations",
+      "sourceProvenance",
+      "sourceReleaseWorkflows",
+      "sourceTriggers"
+    ],
+    "observationDigest": "obs-2f03c03311f14027634e68938a19e8811af29dd982277f447bc4a70c5bbd1919",
+    "providerRevisions": {
+      "artifactAnalysisRevision": "artifact-analysis-v3-b4784a5311373188",
+      "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f"
+    },
+    "schema": "omega.sigmascope.observation-contract.v1"
+  },
+  "plugin": {
+    "active": 1,
+    "canonical_name": "Game Chest",
+    "first_seen_utc": "2026-08-19T22:49:06Z",
+    "internal_name": "GameChest",
+    "last_seen_utc": "2026-12-29T10:38:00Z",
+    "plugin_id": 561
+  },
+  "pluginId": 561,
+  "presentation": {
+    "images": [],
+    "plugin": {
+      "description": "The first and second rules of Fight Club are: you do not talk about Fight Club\n\nPlugin from https://raw.githubusercontent.com/zunetrix/DalamudPlugins/main/pluginmaster.json",
+      "images": [],
+      "nsfw": false,
+      "official": false,
+      "richCard": false,
+      "richnessScore": 1293,
+      "summary": "Plugin for Final Fantasy XIV that gives Game Masters a suite of roll-based and chat-based mini-games for use in roleplay events",
+      "webEnriched": true
+    },
+    "projectRepository": "https://github.com/zunetrix/GameChest",
+    "schema": "omega.evidence.presentation.v1",
+    "website": {
+      "description": "A manager for GM-driven, mini roleplay games",
+      "homepage": "",
+      "images": [],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source",
+          "url": "https://github.com/zunetrix/GameChest"
+        }
+      ],
+      "omegaBannerUrl": "",
+      "readmeExcerpt": "# Game Chest\n\n<p align=\"center\">\n  <img src=\"Assets/icon.png\" alt=\"Game Chest Icon\" width=\"128\" />\n</p>\n\nA Dalamud plugin for Final Fantasy XIV that gives Game Masters a suite of roll-based and chat-based mini-games for use in roleplay events.\n\n> **Authors:** Zune, Mangles, Potatoes\n\n---\n\n## Overview\n\nGame Chest hooks into FFXIV's native `/random` and `/dice` roll events and chat messages, then lets the GM orchestrate five distinct mini-games through an ImGui control panel. Players participate naturally - they just roll or type in chat.\n\n---\n\n## Installation\n\n> Requires [FFXIV QuickLauncher](https://github.com/goatcorp/FFXIVQuickLauncher) with Dalamud enabled.\n\n1. Open the Dalamud Plugin Installer (`/xlplugins`).\n2. Add the custom repository URL and search for **Game Chest**.\n3. Click **Install**.\n\nTo open the main window after installing, type `/gamechest` in chat.\n\n---\n\n## Commands\n\n| Command | Description |\n|---|---|\n| `/gamechest` | Toggle the main window |\n| `/gc` | Alias for `/gamechest` (configurable) |\n| `/gamechest settings` | Open Settings |\n| `/gamechest fight` | Open Fight Club window |\n| `/gamechest prizeroll` | Open Prize Roll window |\n| `/gamechest deathroll` | Open Death Roll window |\n| `/gamechest deathrolltournament` | Open Tournament window |\n| `/gamechest wordguess` | Open Word Guess window |\n\nThe `/gc` alias can be replaced with a custom command of your choice from the Settings window.\n\n---\n\n## Games\n\n### ⚔️ Fight Club\n\nA 1v2 turn-based HP combat game driven by `/random` rolls.\n\n**How it works:**\n1. GM clicks **Begin Registration** - the plugin announces registration in chat.\n2. Players join by typing the configured join phrase (default: `I want to fight!`) in the listened channel. The GM can also add players manually from the UI.\n3. Once 2 fighters are registered, GM clicks **Start Fight** - each player rolls for initiative.\n4. The higher roll goes first. Each turn the attacker rolls:\n   - **Roll of 1** → Fumble: attacker loses their next turn, no damage.\n   - **Max roll** → Critical Hit: bonus damage added.\n   - **Everything else** → Normal attack: roll = damage.\n5. The fight ends when a fighter's HP reaches 0.\n\n**Settings:**\n- HP and MP per player (1-9999)\n- Max roll (2-999, default 20)\n- Output chat channel\n- Timers: registration reminder, inactivity reminder, out-of-turn cooldown\n- Auto Mode (auto-sends announcements with a configurable delay)\n- **Presets** - save and load full configuration snapshots by name\n\n---\n\n### 🎲 Prize Roll\n\nAn open-roll competition where the winner is the player with the best roll according to the configured sorting mode.\n\n**How it works:**\n1. GM clicks **Start** - announces the game is open.\n2. Players roll `/random <MaxRoll>`. Each roll is tracked in a live leaderboard.\n3. When a new best is set, the plugin announces it.\n4. GM clicks **Stop** to close the game and announce the winner.\n\n**Sorting modes:**\n- **Highest** - highest roll wins (default)\n- **Lowest** - lowest roll wins\n- **Nearest** - closest to a target value wins\n\n**Settings:**\n- Sorting mode and nearest target value\n- Max roll (default 999)\n- Reroll: allow players to re-roll with a configurable per-player limit\n- Optional auto-stop timer\n\n---\n\n### 💀 Death Roll\n\nA decreasing chain-roll duel between two players. Whoever rolls 1 loses.\n\n**How it works:**\n1. GM clicks **Start**.\n2. The first player rolls `/random 999` (or the configured starting roll). Their result is the new cap.\n3. The second player must roll `/random <previous result>`.\n4. Players alternate; the chain decreases until someone rolls 1 - that player loses.\n5. The GM can click **New Round** to rematch the same players.\n\n**Settings:**\n- Starting roll (default 999)\n- Output channel\n\n---\n\n### 🏆 Death Roll Tournament\n\nA full single-elimination bracket tournament built on Death Roll duels.\n\n**How it works:**\n1. GM clicks **Begin Registration**.\n2. Players register by rolling `/random` (no number). The GM can also add players manually.\n3. GM clicks **Close Registration** - players are shuffled and seeded into a power-of-2 bracket. BYE slots are resolved automatically.\n4. For each round, GM clicks **Start Match** to begin the Death Roll duel between two players.\n5. GM clicks **Advance** after each match - the winner moves forward; BYEs pass automatically.\n6. The GM can **Forfeit** a match to a specific player at any time.\n7. The last player standing wins the tournament.\n\n**Settings:**\n- Starting roll (default 999)\n- Output channel\n\n---\n\n### 📝 Word Guess\n\nA chat-based trivia game where the first player to type the correct answer wins the round.\n\n**How it works:**\n1. The GM sets up a question list in the **Question List** editor (question, answer, optional hint, optional per-question timer).\n2. GM clicks **Start** - the first question is announced in chat.\n3. Players type the answer in any listened channel. The first correct match wins.\n4. GM clicks **Next** to move to the next question (or it auto-advances if enabled).\n5. The game ends when all questions are exhausted.\n\n**Victory modes:**\n- **Single** - each round is independent; no session tracking.\n- **Session** - scores are tracked across all rounds; a session champion is announced at the end.\n\n**Settings:**\n- Partial match: accept answers that contain (rather than exactly match) the answer\n- Case-sensitive matching\n- Auto-Advance: automatically move to the next question on win or timeout\n- Hint reveal: optionally send a hint after a configurable delay (default 30s)\n- Global timer: set a per-round time limit (default 60s)\n- Per-question timer override in the question list\n\n---\n\n## Features\n\n### Phrase System\nEvery game has a phrase editor accessible from the main window toolbar. Each game has categories (e.g. *Registration Open*, *Fight Start*, *New Best Roll*) with built-in defaults. You can:\n- Add your own custom phrases per category with adjustable weight.\n- Toggle categories on or off.\n- Preview rendered output with live template substitution.\n\nTemplate variables like `{player}`, `{damage}`, `{health}`, `{roll}`, and others are replaced at announcement time.\n\n### Blocklist\nA global blocklist prevents specific players from participating in any game. Manage it from the **Blocklist** button in the main toolbar.\n\n### Debug Mode\nEnable **Debug Mode** in Settings to show **Simulate Roll** and **Simulate Answer** buttons on all game windows. This lets you test games solo without needing other players.\n\n### Presets (Fight Club)\nFight Club supports named configuration presets - save your current setup and restore it with one click. Great for running events with different rules.\n\n### Match History\nAll games keep the last 10 match results in memory for reference during a session.\n\n---\n\n## Configuration\n\nOpen Settings via `/gamechest settings` or the cog icon in the main window.\n\n| Setting | Description |\n|---|---|\n| **Listen to Rolls** | Enable the `/random` and `/dice` roll hook |\n| **Listen to Chat** | Enable chat message processing (required for Fight Club joins and Word Guess) |\n| **Listened Channels** | Which chat channels to monitor (default: Say) |\n| **Blocklist Active** | Whether to enforce the global blocklist |\n| **Highlight Color** | Accent color used throughout all game windows |\n| **Custom Command** | Replace the default `/gc` alias with your own command |\n| **Open on Startup / Login** | Auto-open the main window on plugin load or character login |\n| **Debug Mode** | Show simulation buttons on all game windows |\n\n---",
+      "title": "GameChest",
+      "url": "https://github.com/zunetrix/GameChest"
+    }
+  },
+  "projection": {
+    "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+    "contractRevision": "projection-contract-v1-f507480528a1e6af",
+    "outputs": {
+      "automation": {
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0
+      },
+      "behaviorConsistency": {
+        "recordDigest": "da82ddfb68f73c4d9bc979194d8524cfa36303f4eb89d47a89e4e1ab7b23c1ec",
+        "records": 1
+      },
+      "capabilityIds": {
+        "recordDigest": "d60048241c0c74507528ad6f498b16ab849f94f868a45b5b53fa92b91fd3599d",
+        "records": 15
+      },
+      "findings": {
+        "backingDataset": "findings",
+        "recordDigest": "11423f8a41ae0c94cc8977585c6cb54170587964480db43af29ea5cc343e3f0b",
+        "records": 29
+      }
+    },
+    "projectionRevision": "projection-v1-4a2803be4a38d234",
+    "recursiveInputsForbidden": [
+      "findings",
+      "permissionCandidates",
+      "automationCapabilities",
+      "behaviorConsistency"
+    ],
+    "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+    "schema": "omega.sigmascope.projection-contract.v1"
+  },
+  "scan": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+    "artifact_url": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+    "assembly_version": "1.15.0.23",
+    "capabilities_json": [
+      "Download/execute potential",
+      "Dynamic code loading",
+      "Endpoint: discord.gg",
+      "Endpoint: docs.protobuf-net.dev",
+      "Endpoint: github.com",
+      "Endpoint: i.imgur.com",
+      "Endpoint: stackoverflow.com",
+      "Endpoint: v2.xivapi.com",
+      "Endpoint: www.microsoft.com0",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Hard-coded external file access",
+      "Local server/listener",
+      "Native/PInvoke",
+      "Network access",
+      "Process execution",
+      "Raw sockets"
+    ],
+    "caution_count": 15,
+    "critical_count": 0,
+    "error": "",
+    "high_count": 1,
+    "highest_severity": "high",
+    "informational_count": 13,
+    "plugin_id": 561,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-b4784a5311373188",
+      "artifactBytes": 1880667,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "1.15.0.23",
+        "artifactBytes": 1880667,
+        "artifactSha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+        "catalogAssemblyVersion": "1.15.0.23",
+        "manifestInternalName": "GameChest",
+        "manifestPath": "GameChest.json",
+        "manifestRepositoryUrl": "https://github.com/zunetrix/GameChest",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1178124418/cc86ae2e-1f69-4d47-afa3-62d2c2029948?sp=r&sv=2018-11-09&sr=b&spr=https&se=2026-12-30T04%3A36%3A32Z&rscd=attachment%3B+filename%3DGameChest-1.15.0.23.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2026-12-30T03%3A35%3A38Z&ske=2026-12-30T04%3A36%3A32Z&sks=b&skv=2018-11-09&sig=wsdTharcZqNRFRkFoVQkvMV6CsTTKkRmYliJxHiCt4A%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODYwMjA1MywibmJmIjoxNzk4NjAxNzUzLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.7sW5peXyR5jOMHGxWZneymQz0i_atpKKHrbhINuLMqI&response-content-disposition=attachment%3B%20filename%3DGameChest-1.15.0.23.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [],
+        "level": "observational"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "behavior.download-execute",
+            "label": "Download/execute potential",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-state",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.chat.read",
+            "label": "Game chat read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-state",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.state.read",
+            "label": "Game state read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.listener",
+            "label": "Local/network listener",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.socket",
+            "label": "Raw socket access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 15,
+          "observedConcreteDestinationCount": 6,
+          "observedDestinationWithoutProfileCount": 6,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 15,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Download/execute potential",
+        "Dynamic code loading",
+        "Endpoint: discord.gg",
+        "Endpoint: docs.protobuf-net.dev",
+        "Endpoint: github.com",
+        "Endpoint: i.imgur.com",
+        "Endpoint: stackoverflow.com",
+        "Endpoint: v2.xivapi.com",
+        "Endpoint: www.microsoft.com0",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Hard-coded external file access",
+        "Local server/listener",
+        "Native/PInvoke",
+        "Network access",
+        "Process execution",
+        "Raw sockets"
+      ],
+      "capabilityIds": [
+        "behavior.download-execute",
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.chat.read",
+        "game.memory.read",
+        "game.state.read",
+        "native.interop",
+        "network.http",
+        "network.listener",
+        "network.outbound",
+        "network.socket",
+        "process.execute",
+        "process.inspect"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 15,
+        "critical": 0,
+        "high": 1,
+        "informational": 13
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 267,
+          "exactVersionObservedCount": 260,
+          "families": {
+            "managed-assembly": 244,
+            "native": 7,
+            "nuget": 16
+          },
+          "fingerprint": "99d84f883aed72fd5ba66c901d425dca1ef1b4169aa1b35ec776e55ee9521918",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 13,
+            "platformLibrary": 24
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "Medium",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "DwmGetWindowAttribute",
+              "library": "dwmapi.dll",
+              "managedName": "DwmGetWindowAttribute",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "CloseHandle",
+              "library": "kernel32.dll",
+              "managedName": "CloseHandle",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "chmod",
+              "library": "libc",
+              "managedName": "chmod",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "chown",
+              "library": "libc",
+              "managedName": "chown",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "close",
+              "library": "libc",
+              "managedName": "close",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "fchmod",
+              "library": "libc",
+              "managedName": "fchmod",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "ftruncate",
+              "library": "libc",
+              "managedName": "ftruncate",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "lseek",
+              "library": "libc",
+              "managedName": "lseek",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "mmap",
+              "library": "libc",
+              "managedName": "mmap",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "munmap",
+              "library": "libc",
+              "managedName": "munmap",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "shm_open",
+              "library": "libc",
+              "managedName": "shm_open",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "shm_unlink",
+              "library": "libc",
+              "managedName": "shm_unlink",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "syscall",
+              "library": "libc",
+              "managedName": "syscall",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "NtQueryInformationProcess",
+              "library": "ntdll.dll",
+              "managedName": "NtQueryInformationProcess",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "NtQueryObject",
+              "library": "ntdll.dll",
+              "managedName": "NtQueryObject",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EmptyWorkingSet",
+              "library": "psapi.dll",
+              "managedName": "EmptyWorkingSet",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "XivIpc.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "getsockopt",
+              "library": "TinyIpcLinuxLibc",
+              "managedName": "getsockopt",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EnumDisplayMonitors",
+              "library": "user32.dll",
+              "managedName": "EnumDisplayMonitors",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "EnumWindows",
+              "library": "user32.dll",
+              "managedName": "EnumWindows",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetAsyncKeyState",
+              "library": "user32.dll",
+              "managedName": "GetAsyncKeyState",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetClassName",
+              "library": "user32.dll",
+              "managedName": "GetClassName",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetForegroundWindow",
+              "library": "user32.dll",
+              "managedName": "GetForegroundWindow",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetKeyboardState",
+              "library": "user32.dll",
+              "managedName": "GetKeyboardState",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "ZuneCommon.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "GetMonitorInfo",
+              "library": "user32.dll",
+              "managedName": "GetMonitorInfo",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 19,
+            "observed": 232,
+            "required": 16
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 251,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 16,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 19,
+            "observed": 232,
+            "optional": 0,
+            "required": 16,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 267
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 18,
+          "destinationsUndetermined": false,
+          "hostCount": 11,
+          "hosts": [
+            {
+              "classifications": [
+                "documentation-reference"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "aka.ms",
+              "literalCount": 3,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "certificate-infrastructure"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "crl.microsoft.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "community-invite"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "discord.gg",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 3,
+              "confidence": "Low",
+              "host": "docs.protobuf-net.dev",
+              "literalCount": 3,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 10,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 10,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "i.imgur.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "documentation-reference"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "learn.microsoft.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 2,
+              "confidence": "Low",
+              "host": "stackoverflow.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "v2.xivapi.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "certificate-infrastructure"
+              ],
+              "concreteCount": 0,
+              "confidence": "Low",
+              "host": "www.microsoft.com",
+              "literalCount": 7,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "www.microsoft.com0",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 32,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {
+            "managedCallSites": 72810
+          },
+          "truncated": true
+        },
+        "networkEndpoints": [
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/<redacted>"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/binaryformatter"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "aka.ms",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://aka.ms/dotnet-warnings/{0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "crl.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://crl.microsoft.com/pki/crl/products/MicRooCerAut2011_2011_03_22.crl0^"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "crl.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://crl.microsoft.com/pki/crl/products/MicRooCerAut_2010-06-23.crl0Z"
+          },
+          {
+            "classification": "community-invite",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "discord.gg",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "community invite",
+            "url": "https://discord.gg/BTsHyBzGsN"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/contract_first"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/exp/{0"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "docs.protobuf-net.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://docs.protobuf-net.dev/exp/{0}&"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/Cysharp/MessagePack-CSharp"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/Cysharp/SerializerFoundation"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/dotnet/dotnet"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/pffxivtools/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/pffxivtools/<redacted>/releases/latest/download/XivIpc.NativeHost-linux-x64.tar.gz"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/protobuf-net/protobuf-net"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/steamcore/TinyIpc.git"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/GameChest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/GameChest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/zunetrix/ZuneCommon.git"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "i.imgur.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "unrecognised public host",
+            "url": "https://i.imgur.com/WECX7n9.png"
+          },
+          {
+            "classification": "documentation-reference",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "learn.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "documentation/reference link",
+            "url": "https://learn.microsoft.com/dotnet/api/system.text.json.serialization.jsonnumberhandling"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "stackoverflow.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://stackoverflow.com/q/11564914/23354"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "stackoverflow.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://stackoverflow.com/q/2152978/23354"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "v2.xivapi.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://v2.xivapi.com/api/asset/ui/icon/"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pki/certs/MicRooCerAut2011_2011_03_22.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pki/certs/MicRooCerAut_2010-06-23.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/Docs/Repository.htm0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/certs/Microsoft%20Code%20Signing%20PCA%202024.crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/certs/Microsoft%20Time-Stamp%20PCA%202010(1).crt0"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/crl/Microsoft%20Code%20Signing%20PCA%202024.crl0m"
+          },
+          {
+            "classification": "certificate-infrastructure",
+            "concreteDestinationEvidence": false,
+            "confidence": "Low",
+            "host": "www.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "certificate/revocation infrastructure",
+            "url": "http://www.microsoft.com/pkiops/crl/Microsoft%20Time-Stamp%20PCA%202010(1).crl0l"
+          },
+          {
+            "classification": "insecure-http",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "www.microsoft.com0",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unencrypted web traffic",
+            "url": "http://www.microsoft.com0/"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+        "internalName": "GameChest",
+        "manifestVersion": "1.15.0.23",
+        "observationId": 140621,
+        "observationKey": "manifest-1f966a6e7e52e629be18a6ec424f",
+        "repositoryUrl": "https://github.com/zunetrix/GameChest",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 86861
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 19,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 22,
+        "uncompressedBytes": 4395770
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-b4784a5311373188",
+        "attemptId": "attempt-v2-30af86e4b9ba4804",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-7589d86d932f0b1c",
+        "definitionsRevision": "defs-v1-3942d3c9c696288e",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-86861",
+        "queueSeedRevision": "queue-seed-v2-b1b0681fa76fa7da",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-2a5760ea369f2756",
+        "targetFingerprint": "artifact-target-v2-bbc241d325cd32159a0d",
+        "variantId": 86861,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2026-12-30T03:35:53Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "5e3255e869df1a57176c1ec9e9bde914a5648634785dd821d6a2c831fc74eb45",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/zunetrix/GameChest"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/zunetrix/GameChest",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 4,
+    "scanned_at_utc": "2026-12-30T03:35:53Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_id": 113,
+    "source_repository": "https://github.com/zunetrix/GameChest",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 86861
+  },
+  "schema": "omega.security-evidence.variant.v2",
+  "source": {
+    "content_sha256": "3201858cf9a93c8a8decc35333167aff68f12ecbd66f27b62fda22c09f41c736",
+    "curated_id": "thenickoos-ffxivpluginrepo-repo-json",
+    "description": "Repository index discovered in the user-provided Dalamud source batches (repo.json).",
+    "discovered_by": "curated-sources.json",
+    "enabled_by_default": 1,
+    "etag": "\"085405ad30c7ae588d62ccae2a0646502761a986d7977a342227f9d8e4546f40\"",
+    "highest_api": 15,
+    "integrate_with_dalamud": 0,
+    "is_official": 0,
+    "kind": "aggregator",
+    "last_checked_utc": "2026-12-29T10:38:00Z",
+    "last_error": "",
+    "last_modified": "",
+    "last_success_utc": "2026-12-29T10:38:00Z",
+    "name": "TheNickoos/FFXIVPluginRepo",
+    "plugin_count": 155,
+    "provider": "TheNickoos/FFXIVPluginRepo",
+    "source_id": 113,
+    "source_repo_url": "",
+    "url": "https://raw.githubusercontent.com/TheNickoos/FFXIVPluginRepo/HEAD/repo.json"
+  },
+  "sourceId": 113,
+  "variant": {
+    "active": 1,
+    "applicable_version": "any",
+    "assembly_version": "1.15.0.23",
+    "author": "Zune, Mangles, Potatoes",
+    "authors_json": [
+      "Zune",
+      "Mangles",
+      "Potatoes"
+    ],
+    "category_tags_json": [],
+    "changelog": "New main window: a sidebar with an overview, every game and the shared tools. Any page can be opened in its own window and docked back.\nTheme selector and editor in Settings.\n/random detection no longer depends on a game signature, so it survives game patches.\nChat names from other worlds now match the names from rolls.\nFix: phrases sent with the random delay could be sent outside the game thread.",
+    "dalamud_api_level": 15,
+    "description": "The first and second rules of Fight Club are: you do not talk about Fight Club\n\nPlugin from https://raw.githubusercontent.com/zunetrix/DalamudPlugins/main/pluginmaster.json",
+    "dip17_channel": "",
+    "download_count": 0,
+    "download_link_install": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+    "download_link_testing": "",
+    "download_link_update": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+    "first_seen_utc": "2026-12-26T09:34:22Z",
+    "icon_url": "https://i.imgur.com/WECX7n9.png",
+    "image_urls_json": [],
+    "is_hide": 0,
+    "is_testing_exclusive": 0,
+    "last_seen_utc": "2026-12-29T10:38:00Z",
+    "last_update": 1797894951,
+    "minimum_dalamud_version": null,
+    "name": "Game Chest",
+    "plugin_id": 561,
+    "punchline": "Plugin for Final Fantasy XIV that gives Game Masters a suite of roll-based and chat-based mini-games for use in roleplay events",
+    "raw_manifest_json": {
+      "ApplicableVersion": "any",
+      "AssemblyVersion": "1.15.0.23",
+      "Author": "Zune, Mangles, Potatoes",
+      "Changelog": "New main window: a sidebar with an overview, every game and the shared tools. Any page can be opened in its own window and docked back.\nTheme selector and editor in Settings.\n/random detection no longer depends on a game signature, so it survives game patches.\nChat names from other worlds now match the names from rolls.\nFix: phrases sent with the random delay could be sent outside the game thread.",
+      "DalamudApiLevel": 15,
+      "Description": "The first and second rules of Fight Club are: you do not talk about Fight Club\n\nPlugin from https://raw.githubusercontent.com/zunetrix/DalamudPlugins/main/pluginmaster.json",
+      "DownloadCount": 0,
+      "DownloadLinkInstall": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+      "DownloadLinkUpdate": "https://github.com/zunetrix/GameChest/releases/download/v1.15.0.23/GameChest-1.15.0.23.zip",
+      "IconUrl": "https://i.imgur.com/WECX7n9.png",
+      "InternalName": "GameChest",
+      "LastUpdate": "1797894951",
+      "Name": "Game Chest",
+      "Punchline": "Plugin for Final Fantasy XIV that gives Game Masters a suite of roll-based and chat-based mini-games for use in roleplay events",
+      "RepoUrl": "https://github.com/zunetrix/GameChest",
+      "Tags": [
+        "roleplay",
+        "chat",
+        "minigame",
+        "roll"
+      ],
+      "originRepository": "https://raw.githubusercontent.com/zunetrix/DalamudPlugins/main/pluginmaster.json"
+    },
+    "repo_url": "https://github.com/zunetrix/GameChest",
+    "source_entry_key": "gamechest|1.15.0.23|15|0|55",
+    "source_id": 113,
+    "tags_json": [
+      "roleplay",
+      "chat",
+      "minigame",
+      "roll"
+    ],
+    "testing_assembly_version": null,
+    "testing_dalamud_api_level": null,
+    "variant_id": 86861
+  },
+  "variantId": 86861
+}
