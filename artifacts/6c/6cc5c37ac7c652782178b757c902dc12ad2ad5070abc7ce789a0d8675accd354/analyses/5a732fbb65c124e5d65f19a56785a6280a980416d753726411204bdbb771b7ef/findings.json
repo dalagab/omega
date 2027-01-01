@@ -1,0 +1,240 @@
+[
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for keyboard input injection. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+    "evidence_json": [
+      "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x121: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event",
+      "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x145: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event"
+    ],
+    "rule_id": "automation.input.keyboard.inject",
+    "severity": "high",
+    "title": "Keyboard input injection"
+  },
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:TrueFpsHelper.exe: p://schemas.microsoft.com/windows/2004/02/mit/task",
+      "artifact:TrueFPS.dll: Z:\\proc\\1",
+      "artifact:TrueFPS.dll: Z:\\proc",
+      "artifact:TrueFPS.dll: m://store/993090",
+      "artifact:TrueFPS.dll: s://marobotic.dev/truefps/libs/",
+      "artifact:TrueFPS.dll: s://api.github.com/repos/NVIDIA/DLSS/releases/latest",
+      "artifact:TrueFPS.dll: s://raw.githubusercontent.com/NVIDIA/DLSS/v",
+      "artifact:TrueFPS.dll: s://github.com/reddit/redditsans)Reddit SansBold1.014;NONE;RedditSans-BoldReddit Sans BoldVersion 1.014; ttfautohint (v1.8.4.7-5d5b)RedditSans-BoldRedditStephen Hutchingshttps://www.reddit.com/https://www.s-ings.com/This Font Software is licensed under the SIL Op"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:TrueFPS.dll: SigScanner",
+      "metadata:TrueFPS.dll: Dalamud.Hooking",
+      "metadata:TrueFPS.dll: HookFromAddress",
+      "il:TrueFPS.dll:UpscaleBuddy.Game.ClipboardGuard..ctor+0x25: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x15e: call UpscaleBuddy.Service.get_SigScanner: SigScanner",
+      "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x168: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x18d: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x19d: call UpscaleBuddy.Service.get_SigScanner: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:TrueFpsHelper.exe: DllImportAttribute",
+      "metadata:TrueFPS.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:TrueFPS.dll: NativeLibrary.Load",
+      "metadata:TrueFPS.dll: DllImportAttribute",
+      "il:TrueFPS.dll:UpscaleBuddy.Xess.XessBackend..ctor+0x11: call UpscaleBuddy.Xess.XessBackend.LoadLibrary: LoadLibrary",
+      "il:TrueFPS.dll:UpscaleBuddy.Xess.XessBackend.LoadLibrary+0x19: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "il:TrueFPS.dll:UpscaleBuddy.Ngx.NgxDevice..ctor+0x31: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "il:TrueFPS.dll:UpscaleBuddy.Ffx.FfxApi.Load+0xb: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFpsHelper.exe: http://schemas.microsoft.com/windows/2004/02/mit/task"
+    ],
+    "rule_id": "network.endpoint.insecure-http.635d0231a278",
+    "severity": "caution",
+    "title": "Endpoint: schemas.microsoft.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://marobotic.dev/truefps/libs/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.2f45c4b0ece1",
+    "severity": "caution",
+    "title": "Endpoint: marobotic.dev"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://openfontlicense.org/https:/openfontlicense.org/<redacted>"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.44e604b18969",
+    "severity": "caution",
+    "title": "Endpoint: openfontlicense.org"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://www.reddit.com/https://www.s-ings.com/This"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.922f99a6c4e3",
+    "severity": "caution",
+    "title": "Endpoint: www.reddit.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://openfontlicense.org/https://openfontlicense.org/Reddit"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.c9eddce4e592",
+    "severity": "caution",
+    "title": "Endpoint: openfontlicense.org"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains one or more executable files.",
+    "evidence_json": [
+      "TrueFpsHelper.exe"
+    ],
+    "rule_id": "package.executable",
+    "severity": "caution",
+    "title": "Bundled executable"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:TrueFpsHelper.exe: System.Diagnostics.Process",
+      "metadata:TrueFpsHelper.exe: ProcessStartInfo",
+      "metadata:TrueFpsHelper.exe: ShellExecute",
+      "metadata:TrueFpsHelper.exe: Process.Start",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x15f: call System.Diagnostics.Process.GetProcessesByName: System.Diagnostics.Process",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x176: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x1b6: call System.Diagnostics.Process.GetProcessesByName: System.Diagnostics.Process",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x1cd: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "system",
+    "description": "References Windows Registry APIs.",
+    "evidence_json": [
+      "metadata:TrueFPS.dll: Microsoft.Win32.Registry",
+      "metadata:TrueFPS.dll: RegistryKey",
+      "il:TrueFPS.dll:UpscaleBuddy.Ngx.NgxDevice.DriverFolder+0x1b: call Microsoft.Win32.Registry.GetValue: Microsoft.Win32.Registry",
+      "il:TrueFPS.dll:TrueFPS.LinuxLayers.IsWine+0xa: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+      "il:TrueFPS.dll:TrueFPS.LinuxLayers.IsWine+0xa: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+      "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x10: call Microsoft.Win32.RegistryKey.OpenBaseKey: Microsoft.Win32.Registry",
+      "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x10: call Microsoft.Win32.RegistryKey.OpenBaseKey: RegistryKey",
+      "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x1c: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry"
+    ],
+    "rule_id": "registry.access",
+    "severity": "caution",
+    "title": "Windows Registry access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:TrueFpsHelper.exe: FileStream",
+      "metadata:TrueFpsHelper.exe: Directory.CreateDirectory",
+      "metadata:TrueFpsHelper.exe: WriteAllText",
+      "metadata:TrueFpsHelper.exe: File.Delete",
+      "metadata:TrueFpsHelper.exe: Directory.Delete",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x26: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x39c: call System.IO.File.WriteAllText: WriteAllText",
+      "il:TrueFpsHelper.exe:TrueFpsHelper.Install+0xc: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://github.com/reddit/redditsans)Reddit"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.3bde677a6327",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://api.github.com/repos/NVIDIA/DLSS/releases/latest"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.88386aaf485a",
+    "severity": "informational",
+    "title": "Endpoint: api.github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.json: https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS-icon.png"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.ccab5df8fe4b",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:TrueFPS.dll: https://raw.githubusercontent.com/NVIDIA/DLSS/v"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.e964d02c43f2",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:TrueFPS.dll: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x17: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x22: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x9e: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:<<Check>b__26_0>d.MoveNext+0x1c: callvirt System.Net.Http.HttpClient.GetStringAsync: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:<Receive>d__30.MoveNext+0x124: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:<<Install>b__0>d.MoveNext+0xd3: callvirt System.Net.Http.HttpClient.GetStreamAsync: System.Net.Http.HttpClient",
+      "il:TrueFPS.dll:<<Run>b__0>d.MoveNext+0x15: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

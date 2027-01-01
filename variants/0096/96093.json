@@ -1,0 +1,2011 @@
+{
+  "analysis": {
+    "analysisId": "557a5ebed5e91e329137b24529d4a2633f367bf7ec8f1520593d22f4f64b5551",
+    "artifactSha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+    "path": "artifacts/bf/bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a/analyses/557a5ebed5e91e329137b24529d4a2633f367bf7ec8f1520593d22f4f64b5551",
+    "recordCount": 11788
+  },
+  "current": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+    "artifact_url": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+    "assembly_version": "0.1.0.0",
+    "automation_capabilities_json": [
+      {
+        "automationLevel": "full-gameplay-automation",
+        "capabilityId": "game.character.execute_action",
+        "confidence": "high",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.Raw.Dismount+0x13: call FFXIVClientStructs.FFXIV.Client.Game.ActionManager.UseAction"
+        ],
+        "indirect": false,
+        "label": "Character action execution",
+        "reachable": false,
+        "reason": "Invokes game action-execution APIs that can perform combat, crafting, gathering, or other character actions."
+      },
+      {
+        "automationLevel": "character-automation",
+        "capabilityId": "game.character.target",
+        "confidence": "high",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.TradeUi.Request+0x74: callvirt Dalamud.Plugin.Services.ITargetManager.set_Target"
+        ],
+        "indirect": false,
+        "label": "Character target control",
+        "reachable": false,
+        "reason": "References a target-setting API rather than only reading the current target."
+      },
+      {
+        "automationLevel": "character-automation",
+        "capabilityId": "game.character.teleport",
+        "confidence": "high",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.Raw.Teleport+0x7: call FFXIVClientStructs.FFXIV.Client.Game.UI.Telepo.Teleport"
+        ],
+        "indirect": false,
+        "label": "Teleport/travel control",
+        "reachable": false,
+        "reason": "Invokes teleport or travel-control functionality."
+      },
+      {
+        "automationLevel": "ui-automation",
+        "capabilityId": "game.ui.callback",
+        "confidence": "high",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.TradeUi.ClickButton+0x3c: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.ReceiveEvent"
+        ],
+        "indirect": false,
+        "label": "Game UI callback/control",
+        "reachable": false,
+        "reason": "Invokes game-addon callback or event mechanisms that can drive game UI state."
+      }
+    ],
+    "automation_level": "full-gameplay-automation",
+    "capabilities_json": [
+      "Character action execution",
+      "Character target control",
+      "Endpoint: github.com",
+      "Endpoint: raw.githubusercontent.com",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Local server/listener",
+      "Raw sockets",
+      "Teleport/travel control"
+    ],
+    "caution_count": 6,
+    "critical_count": 0,
+    "error": "",
+    "findings_json": [
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for character action execution. This does not prove that the behavior executes during normal use.",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.Raw.Dismount+0x13: call FFXIVClientStructs.FFXIV.Client.Game.ActionManager.UseAction"
+        ],
+        "ruleId": "automation.game.character.execute_action",
+        "severity": "high",
+        "title": "Character action execution"
+      },
+      {
+        "category": "network",
+        "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+        "evidence": [
+          "metadata:Tradesies.dll: System.Net.Sockets",
+          "metadata:Tradesies.dll: TcpClient",
+          "il:Tradesies.dll:Tradesies.Net.Peer..ctor+0x52: callvirt System.Net.Sockets.TcpClient.set_NoDelay: System.Net.Sockets",
+          "il:Tradesies.dll:Tradesies.Net.Peer..ctor+0x52: callvirt System.Net.Sockets.TcpClient.set_NoDelay: TcpClient",
+          "il:Tradesies.dll:Tradesies.Net.Peer..ctor+0x59: callvirt System.Net.Sockets.TcpClient.GetStream: System.Net.Sockets",
+          "il:Tradesies.dll:Tradesies.Net.Peer..ctor+0x59: callvirt System.Net.Sockets.TcpClient.GetStream: TcpClient",
+          "il:Tradesies.dll:Tradesies.Net.Peer.Dispose+0x18: callvirt System.Net.Sockets.TcpClient.Close: System.Net.Sockets",
+          "il:Tradesies.dll:Tradesies.Net.Peer.Dispose+0x18: callvirt System.Net.Sockets.TcpClient.Close: TcpClient"
+        ],
+        "ruleId": "network.socket",
+        "severity": "caution",
+        "title": "Raw socket access"
+      },
+      {
+        "category": "network",
+        "description": "References APIs that can listen for inbound local/network connections.",
+        "evidence": [
+          "metadata:Tradesies.dll: TcpListener",
+          "il:Tradesies.dll:<Run>d__12.MoveNext+0x258: newobj System.Net.Sockets.TcpListener..ctor: TcpListener",
+          "il:Tradesies.dll:<Run>d__12.MoveNext+0x268: callvirt System.Net.Sockets.TcpListener.Start: TcpListener",
+          "il:Tradesies.dll:<Run>d__12.MoveNext+0x476: callvirt System.Net.Sockets.TcpListener.Stop: TcpListener",
+          "il:Tradesies.dll:<Accept>d__1.MoveNext+0x16: callvirt System.Net.Sockets.TcpListener.AcceptTcpClientAsync: TcpListener",
+          "artifact:Tradesies.dll: TcpListener"
+        ],
+        "ruleId": "local.listener",
+        "severity": "caution",
+        "title": "Local server/listener"
+      },
+      {
+        "category": "filesystem",
+        "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+        "evidence": [
+          "artifact:Tradesies.dll: s://github.com/baanderson40/Tradesies"
+        ],
+        "ruleId": "filesystem.external-path",
+        "severity": "caution",
+        "title": "Hard-coded external file path"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use.",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.TradeUi.ClickButton+0x3c: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.ReceiveEvent"
+        ],
+        "ruleId": "automation.game.ui.callback",
+        "severity": "caution",
+        "title": "Game UI callback/control"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for teleport/travel control. This does not prove that the behavior executes during normal use.",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.Raw.Teleport+0x7: call FFXIVClientStructs.FFXIV.Client.Game.UI.Telepo.Teleport"
+        ],
+        "ruleId": "automation.game.character.teleport",
+        "severity": "caution",
+        "title": "Teleport/travel control"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for character target control. This does not prove that the behavior executes during normal use.",
+        "evidence": [
+          "il:Tradesies.dll:Tradesies.Game.TradeUi.Request+0x74: callvirt Dalamud.Plugin.Services.ITargetManager.set_Target"
+        ],
+        "ruleId": "automation.game.character.target",
+        "severity": "caution",
+        "title": "Character target control"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:Tradesies.json: https://github.com/baanderson40/Tradesies"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.370955eff3a2",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:Tradesies.json: https://raw.githubusercontent.com/baanderson40/Tradesies/main/images/icon.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.1bd1a8d9f677",
+        "severity": "informational",
+        "title": "Endpoint: raw.githubusercontent.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:Tradesies.dll: https://github.com/baanderson40/Tradesies"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.06f5db03b4f6",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      }
+    ],
+    "high_count": 1,
+    "highest_severity": "high",
+    "informational_count": 3,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 177927,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "0.1.0.0",
+        "artifactBytes": 177927,
+        "artifactSha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+        "catalogAssemblyVersion": "0.1.0.0",
+        "manifestInternalName": "Tradesies",
+        "manifestPath": "Tradesies.json",
+        "manifestRepositoryUrl": "https://github.com/baanderson40/Tradesies",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1509538010/198556ee-241a-45e3-a65b-f9970acf12fc?sp=r&sv=2018-11-09&sr=b&spr=https&se=2027-01-01T09%3A56%3A17Z&rscd=attachment%3B+filename%3Dlatest.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2027-01-01T08%3A56%3A17Z&ske=2027-01-01T09%3A56%3A17Z&sks=b&skv=2018-11-09&sig=Z%2F6yGusKS0riqpQKaUeI9OSvh84hZEisoRc6h3pQnRM%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODc5NDk2MSwibmJmIjoxNzk4Nzk0NjYxLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.n_9FsCJxK84Aj4IZpP7Xk7O3HhqrchvwmocQjwOhk60&response-content-disposition=attachment%3B%20filename%3Dlatest.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "full-gameplay-automation",
+            "capabilityId": "game.character.execute_action",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Character action execution",
+            "reachable": false
+          },
+          {
+            "automationLevel": "character-automation",
+            "capabilityId": "game.character.target",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Character target control",
+            "reachable": false
+          },
+          {
+            "automationLevel": "character-automation",
+            "capabilityId": "game.character.teleport",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Teleport/travel control",
+            "reachable": false
+          },
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": false
+          }
+        ],
+        "level": "full-gameplay-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.execute_action",
+            "label": "Character action execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.target",
+            "label": "Character target control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.teleport",
+            "label": "Teleport/travel control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.listener",
+            "label": "Local/network listener",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.socket",
+            "label": "Raw socket access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 9,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 9,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Character action execution",
+        "Character target control",
+        "Endpoint: github.com",
+        "Endpoint: raw.githubusercontent.com",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Local server/listener",
+        "Raw sockets",
+        "Teleport/travel control"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "game.character.execute_action",
+        "game.character.target",
+        "game.character.teleport",
+        "game.memory.read",
+        "game.ui.callback",
+        "network.listener",
+        "network.socket"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 6,
+        "critical": 0,
+        "high": 1,
+        "informational": 3
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 19,
+          "exactVersionObservedCount": 19,
+          "families": {
+            "managed-assembly": 19
+          },
+          "fingerprint": "757b11b6fcec3c74bb2b8fdf9681f0f27792b0f10acbb7adbc0988b5f8497d88",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 0,
+            "platformLibrary": 0
+          },
+          "nativeRelationships": [],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 1,
+            "observed": 18
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 19,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 1,
+            "observed": 18,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 19
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 3,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 2,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "literalCount": 3,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/baanderson40/Tradesies"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/baanderson40/Tradesies"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/baanderson40/Tradesies/main/images/icon.png"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+        "internalName": "Tradesies",
+        "manifestVersion": "0.1.0.0",
+        "observationId": 155400,
+        "observationKey": "manifest-3709761abc2374e97b8efae71143",
+        "repositoryUrl": "https://github.com/baanderson40/Tradesies",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 96093
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 1,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 3,
+        "uncompressedBytes": 372054
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-c84b4facb63d1b95",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-96093",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-8fccfc7ad948357615a9",
+        "variantId": 96093,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:11:01Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/baanderson40/Tradesies"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/baanderson40/Tradesies",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 11,
+    "scanned_at_utc": "2027-01-01T09:11:01Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_repository": "https://github.com/baanderson40/Tradesies",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 96093
+  },
+  "derived": {
+    "dependencyDrift": [],
+    "scanLineage": {
+      "artifact_changed": 0,
+      "assembly_version_changed": 0,
+      "change_basis": "baseline",
+      "current_artifact_sha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+      "current_assembly_version": "0.1.0.0",
+      "current_scan_id": 11,
+      "current_scanner_version": "2.15.0",
+      "current_source_commit": "",
+      "detected_at_utc": "2027-01-01T09:11:03Z",
+      "previous_artifact_sha256": "",
+      "previous_assembly_version": "",
+      "previous_scan_id": null,
+      "previous_scanner_version": "",
+      "previous_source_commit": "",
+      "scanner_changed": 0,
+      "source_changed": 0,
+      "variant_id": 96093
+    },
+    "sourceArtifactComparison": {
+      "artifact_dependency_count": 19,
+      "artifact_only_count": 19,
+      "artifact_only_json": [
+        {
+          "componentKey": "assembly:dalamud",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "15.0.5.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:dalamud.bindings.imgui",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud.Bindings.ImGui",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:ffxivclientstructs",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "FFXIVClientStructs",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.58.1.9653"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina.excel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina.Excel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:newtonsoft.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Newtonsoft.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "13.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.sockets",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Sockets",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.numerics.vectors",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Numerics.Vectors",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.interopservices",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.InteropServices",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.encoding.extensions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Encoding.Extensions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.regularexpressions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.RegularExpressions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.channels",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Channels",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:tradesies",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly"
+          ],
+          "name": "Tradesies",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "0.1.0.0"
+          ]
+        }
+      ],
+      "artifact_project_sha256": "",
+      "compared_at_utc": "2027-01-01T09:11:03Z",
+      "comparison_id": 5,
+      "comparison_status": "source-unavailable",
+      "matched_component_count": 0,
+      "requirement_mismatch_count": 0,
+      "requirement_mismatches_json": [],
+      "scan_id": 11,
+      "source_available": 0,
+      "source_dependency_count": 0,
+      "source_only_count": 0,
+      "source_only_json": [],
+      "source_project_sha256": "",
+      "variant_id": 96093,
+      "version_mismatch_count": 0,
+      "version_mismatches_json": []
+    }
+  },
+  "derivedEvidence": {
+    "advisoryMatches": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0096/96093/advisory-matches.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyIssues": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0096/96093/dependency-issues.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyResolutions": {
+      "files": [
+        {
+          "bytes": 17991,
+          "encoding": "json",
+          "path": "derived/variants/0096/96093/dependency-resolutions.json",
+          "recordDigest": "5bee9b28d11d13369c28d50c9b2f91d661f20938e14e117f65df0735f4a3b7be",
+          "records": 19,
+          "sha256": "6e181133cca5cf4c1c310076dde07d7538687fc95e60bca0b3445fdbdff4b595"
+        }
+      ],
+      "recordDigest": "5bee9b28d11d13369c28d50c9b2f91d661f20938e14e117f65df0735f4a3b7be",
+      "records": 19
+    },
+    "sourceAnalysisCache": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0096/96093/source-analysis-cache.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "formatVersion": 2,
+  "lifecycle": {
+    "catalogRevision": "",
+    "identityFingerprint": "a2dc2364e5907aeceaf3186476b923560b79050169cbe671b8e9b476026edc2f",
+    "schema": "omega.security-evidence.variant-lifecycle.v1",
+    "state": "active"
+  },
+  "observations": {
+    "collections": {
+      "artifactIdentity": {
+        "backingDataset": "artifactIdentity",
+        "collectionSchema": "omega.sigmascope.observation.artifact-identity.v1",
+        "completeness": "retained",
+        "recordDigest": "6dd2b057d48637b0c97512b871c8b2b237888876f660373c24ee100a764ae692",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "binaryClassifications": {
+        "backingDataset": "binaryClassifications",
+        "collectionSchema": "omega.sigmascope.observation.binary-classifications.v1",
+        "completeness": "retained",
+        "recordDigest": "79f45e05bde97875679cd14f00f3cff2ec26cbc3690812cfeeb28388844872ef",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "dependencies": {
+        "backingDataset": "dependencies",
+        "collectionSchema": "omega.sigmascope.observation.dependencies.v1",
+        "completeness": "retained",
+        "recordDigest": "89417c9068f043344532feb8a604d1d48eb4db074ace823fde5a71d35cbd4d7e",
+        "records": 19,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "developerProfile": {
+        "backingDataset": "compact-report",
+        "collectionSchema": "omega.sigmascope.input.developer-profile.v1",
+        "completeness": "retained-summary",
+        "recordDigest": "a2662eabea248e62f1e60f536f005467592a1336d237fcf21b36074f72b904ca",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "developer-claim",
+        "srlEligible": true
+      },
+      "ipcIntegrations": {
+        "backingDataset": "ipc",
+        "collectionSchema": "omega.sigmascope.observation.ipc.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedAssemblies": {
+        "backingDataset": "assemblies",
+        "collectionSchema": "omega.sigmascope.observation.managed-assemblies.v1",
+        "completeness": "retained",
+        "recordDigest": "c3a0fa0f306e46ea5e11b1b336f65d733892bfb5b3d05d46203d6f5f841360d7",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedCallSites": {
+        "backingDataset": "calls",
+        "collectionSchema": "omega.sigmascope.observation.managed-calls.v1",
+        "completeness": "retained",
+        "recordDigest": "166bd2ce5b9421b30fe58856174b0d347fa38ead9c752a8113b8d68339808e52",
+        "records": 10392,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedReachability": {
+        "backingDataset": "reachability",
+        "collectionSchema": "omega.sigmascope.observation.managed-reachability.v1",
+        "completeness": "retained",
+        "recordDigest": "036e309f41d8711eb8b385442f4712f9aa9f50d66274659fedb86baacb0a32e4",
+        "records": 472,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedSymbols": {
+        "backingDataset": "symbols",
+        "collectionSchema": "omega.sigmascope.observation.managed-symbols.v1",
+        "completeness": "retained",
+        "recordDigest": "5cf70eba5e95d6983519e3cc9d5e9f5c5c86f892cc7b09db975997ef71381dd8",
+        "records": 839,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "manifestObservation": {
+        "backingDataset": "manifestObservation",
+        "collectionSchema": "omega.sigmascope.observation.manifest.v1",
+        "completeness": "retained",
+        "recordDigest": "373dce0ca00c016e863e941f2950e60bed71cfc8c54bb078427a836efd72ef34",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "namespaceImports": {
+        "backingDataset": "imports",
+        "collectionSchema": "omega.sigmascope.observation.namespace-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "networkEndpoints": {
+        "backingDataset": "networkEndpoints",
+        "collectionSchema": "omega.sigmascope.observation.network-endpoints.v1",
+        "completeness": "retained",
+        "recordDigest": "4bd425aea1cda94f531311647b3ed98b97d066fc132baed8a095b910624a92aa",
+        "records": 3,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "secondarySecurity": {
+        "backingDataset": "secondarySecurity",
+        "collectionSchema": "omega.sigmascope.observation.secondary-security.v1",
+        "completeness": "retained",
+        "recordDigest": "39df5c2225326619adb8224df9ab48922518473071a82c8f9876e81fa017addc",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "hygiene-evidence",
+        "srlEligible": true
+      },
+      "sourceAttribution": {
+        "backingDataset": "sourceAttribution",
+        "collectionSchema": "omega.sigmascope.observation.source-attribution.v1",
+        "completeness": "retained",
+        "recordDigest": "4252219282bee08342084bcb7def2972baa4b4d0df2afd2932c1b4c81c58cdba",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "sourceFiles": {
+        "backingDataset": "sourceFiles",
+        "collectionSchema": "omega.sigmascope.observation.source-files.v1",
+        "completeness": "retained",
+        "recordDigest": "12d562593d57823cfaf0fe4ba85a0feef70f66e7a6de908265cc32d373b573a0",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "staticPatternMatches": {
+        "backingDataset": "staticPatternMatches",
+        "collectionSchema": "omega.sigmascope.observation.static-pattern-matches.v1",
+        "completeness": "retained",
+        "recordDigest": "66dda59a9fbea7369df70bc26835de9234786eca90bb540783e285dae3f423a2",
+        "records": 26,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      }
+    },
+    "contractRevision": "observations-v1-1e78d17eb03ed5c4",
+    "legacyCompatibility": false,
+    "missingCollections": [
+      "nativeImports",
+      "sourceBuildEdges",
+      "sourceBuildEnvironment",
+      "sourceBuildInputs",
+      "sourceBuildProjects",
+      "sourceConditions",
+      "sourceDataFlow",
+      "sourceDependencyDeclarations",
+      "sourceFlowEdges",
+      "sourceOperations",
+      "sourceProvenance",
+      "sourceReleaseWorkflows",
+      "sourceTriggers"
+    ],
+    "observationDigest": "obs-0ffc07e139c84b89198657aaa2732572f3b40bf5e1fc2f32fb54018141f71314",
+    "providerRevisions": {
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f"
+    },
+    "schema": "omega.sigmascope.observation-contract.v1"
+  },
+  "plugin": {
+    "active": 1,
+    "canonical_name": "Tradesies",
+    "first_seen_utc": "2026-12-31T10:15:06Z",
+    "internal_name": "Tradesies",
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "plugin_id": 1804
+  },
+  "pluginId": 1804,
+  "presentation": {
+    "images": [],
+    "plugin": {
+      "description": "A mule character collects items and gil from your alts, hands them out, or keeps each alt at a set amount, using two game clients on one PC. Requires AutoRetainer (character list), Lifestream (relogs and world travel) and MappingTheRealm (walking). Use /tradesies to open.",
+      "images": [],
+      "nsfw": false,
+      "official": false,
+      "richCard": false,
+      "richnessScore": 1266,
+      "summary": "Trade items and gil between your characters.",
+      "webEnriched": true
+    },
+    "projectRepository": "https://github.com/baanderson40/Tradesies",
+    "schema": "omega.evidence.presentation.v1",
+    "website": {
+      "description": "",
+      "homepage": "",
+      "images": [],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source",
+          "url": "https://github.com/baanderson40/Tradesies"
+        },
+        {
+          "kind": "docs",
+          "label": "Documentation",
+          "url": "https://github.com/baanderson40/Tradesies/blob/main/docs/NAV_REGRESSION.md"
+        },
+        {
+          "kind": "issues",
+          "label": "Issues",
+          "url": "https://github.com/baanderson40/Tradesies/issues"
+        }
+      ],
+      "omegaBannerUrl": "",
+      "readmeExcerpt": "# Tradesies\n\n<img src=\"images/icon.png\" alt=\"Tradesies icon\" width=\"96\" align=\"right\">\n\nTrade items and gil between your characters.\n\n## Features\n\n- Two game clients on one PC: a **mule** client stays on one character, an **alt** client logs through your other characters and trades with the mule.\n- Plans in three modes:\n  - **PAR**: keep each character at a set amount, both ways.\n  - **Give**: characters hand items and gil to the mule, with an optional cap.\n  - **Collect**: the mule hands items and gil out, with an optional cap.\n- Gil, any tradable item (NQ or HQ), and crystal group rows (all shards, crystals or clusters at once).\n- Plans run in order, can be saved and loaded as presets, and keep a number of bag slots free.\n- Meeting modes: the alts travel to the mule's world, or the mule travels to the alts' worlds. Characters return home afterwards.\n- Dry run that walks through everything and logs what would be traded without opening a trade.\n- Last-run summary per character, with what was given and received.\n\n## Installation\n\n1. In game, open `/xlsettings` → **Experimental**.\n2. Under **Custom Plugin Repositories**, add:\n   `https://raw.githubusercontent.com/baanderson40/dalamud_plugins/main/repo.json`\n3. Save, then install **Tradesies** from `/xlplugins`.\n\nInstall it on both game clients.\n\n## Requirements\n\nBoth game clients need:\n\n- **AutoRetainer**: the character list.\n- **Lifestream**: relogs and world travel.\n- **MappingTheRealm**: walking to the meeting spot (native IPC; vnavmesh is not used).\n\n## Usage\n\n| Command | Description |\n|---|---|\n| `/tradesies` | Open the main window. |\n| `/tradesies start` | Start a run in the current role. |\n| `/tradesies stop` | Stop the current run. |\n| `/tradesies navprobe` | Log MappingTheRealm behaviour (busy flags, stop and start, arrival, snapping) for debugging. |\n\n1. On the mule client, set **Role** to Mule and press **Start**. It waits for the alt client.\n2. On the alt client, set **Role** to Alt, create plans on the **Plans** tab, and press **Start**.\n\n## Configuration\n\nThe alt client owns the settings and sends them to the mule when a run starts; on the mule they are shown read-only.\n\n- **Meeting**: rendezvous city, meeting mode, meeting spot tolerance and trade distance.\n- **Run options**: max passes for PAR plans, bag slots kept free, dry run, confirm before start.\n- **This client**: local port shared by both clients (default works for most setups), and whether to pause AutoRetainer during a run.\n- **Appearance**: Teal, Ivory or Dalamud theme.\n\nIn-game navigation checks are listed in [docs/NAV_REGRESSION.md](docs/NAV_REGRESSION.md).\n\n## Building from source\n\nSee the [build guide](https://github.com/baanderson40/dalamud_plugins/blob/main/BUILDING.md).\n\n```powershell\ndotnet build .\\Tradesies\\Tradesies.csproj -c Release -p:Platform=x64\ndotnet test .\\Tradesies.Tests\\Tradesies.Tests.csproj -c Release\n```\n\n## Support\n\nReport issues on [GitHub Issues](https://github.com/baanderson40/Tradesies/issues).\n\n## License\n\nAGPL-3.0-or-later. See [LICENSE.md](LICENSE.md).",
+      "title": "Tradesies",
+      "url": "https://github.com/baanderson40/Tradesies"
+    }
+  },
+  "projection": {
+    "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+    "contractRevision": "projection-contract-v1-f507480528a1e6af",
+    "outputs": {
+      "automation": {
+        "recordDigest": "f479cd35463c51b31cf16414d6796880b51096abf98c5637e0c7a2495ac6557f",
+        "records": 4
+      },
+      "behaviorConsistency": {
+        "recordDigest": "977bbfb0495748e75a95df0a8408e899b0465ceccbf64c426158b4da5a753af0",
+        "records": 1
+      },
+      "capabilityIds": {
+        "recordDigest": "005bc002358d9ac317deee91e56cbaade874e0825a285c1419b7dfa6c205d1b0",
+        "records": 9
+      },
+      "findings": {
+        "backingDataset": "findings",
+        "recordDigest": "704c4d47874cc2467f0572c3b70c5fbe0d3dbc195b43e52ec952ef9a73b01e0b",
+        "records": 10
+      }
+    },
+    "projectionRevision": "projection-v1-4a2803be4a38d234",
+    "recursiveInputsForbidden": [
+      "findings",
+      "permissionCandidates",
+      "automationCapabilities",
+      "behaviorConsistency"
+    ],
+    "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+    "schema": "omega.sigmascope.projection-contract.v1"
+  },
+  "scan": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+    "artifact_url": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+    "assembly_version": "0.1.0.0",
+    "capabilities_json": [
+      "Character action execution",
+      "Character target control",
+      "Endpoint: github.com",
+      "Endpoint: raw.githubusercontent.com",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Local server/listener",
+      "Raw sockets",
+      "Teleport/travel control"
+    ],
+    "caution_count": 6,
+    "critical_count": 0,
+    "error": "",
+    "high_count": 1,
+    "highest_severity": "high",
+    "informational_count": 3,
+    "plugin_id": 1804,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 177927,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "0.1.0.0",
+        "artifactBytes": 177927,
+        "artifactSha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+        "catalogAssemblyVersion": "0.1.0.0",
+        "manifestInternalName": "Tradesies",
+        "manifestPath": "Tradesies.json",
+        "manifestRepositoryUrl": "https://github.com/baanderson40/Tradesies",
+        "resolvedArtifactUrl": "https://release-assets.githubusercontent.com/github-production-release-asset/1509538010/198556ee-241a-45e3-a65b-f9970acf12fc?sp=r&sv=2018-11-09&sr=b&spr=https&se=2027-01-01T09%3A56%3A17Z&rscd=attachment%3B+filename%3Dlatest.zip&rsct=application%2Foctet-stream&skoid=96c2d410-5711-43a1-aedd-ab1947aa7ab0&sktid=398a6654-997b-47e9-b12b-9515b896b4de&skt=2027-01-01T08%3A56%3A17Z&ske=2027-01-01T09%3A56%3A17Z&sks=b&skv=2018-11-09&sig=Z%2F6yGusKS0riqpQKaUeI9OSvh84hZEisoRc6h3pQnRM%3D&jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmVsZWFzZS1hc3NldHMuZ2l0aHVidXNlcmNvbnRlbnQuY29tIiwia2V5Ijoia2V5MSIsImV4cCI6MTc5ODc5NDk2MSwibmJmIjoxNzk4Nzk0NjYxLCJwYXRoIjoicmVsZWFzZWFzc2V0cHJvZHVjdGlvbi5ibG9iLmNvcmUud2luZG93cy5uZXQifQ.n_9FsCJxK84Aj4IZpP7Xk7O3HhqrchvwmocQjwOhk60&response-content-disposition=attachment%3B%20filename%3Dlatest.zip&response-content-type=application%2Foctet-stream",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "full-gameplay-automation",
+            "capabilityId": "game.character.execute_action",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Character action execution",
+            "reachable": false
+          },
+          {
+            "automationLevel": "character-automation",
+            "capabilityId": "game.character.target",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Character target control",
+            "reachable": false
+          },
+          {
+            "automationLevel": "character-automation",
+            "capabilityId": "game.character.teleport",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Teleport/travel control",
+            "reachable": false
+          },
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": false
+          }
+        ],
+        "level": "full-gameplay-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.execute_action",
+            "label": "Character action execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.target",
+            "label": "Character target control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.character.teleport",
+            "label": "Teleport/travel control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.listener",
+            "label": "Local/network listener",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.socket",
+            "label": "Raw socket access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 9,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 9,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Character action execution",
+        "Character target control",
+        "Endpoint: github.com",
+        "Endpoint: raw.githubusercontent.com",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Local server/listener",
+        "Raw sockets",
+        "Teleport/travel control"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "game.character.execute_action",
+        "game.character.target",
+        "game.character.teleport",
+        "game.memory.read",
+        "game.ui.callback",
+        "network.listener",
+        "network.socket"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 6,
+        "critical": 0,
+        "high": 1,
+        "informational": 3
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 19,
+          "exactVersionObservedCount": 19,
+          "families": {
+            "managed-assembly": 19
+          },
+          "fingerprint": "757b11b6fcec3c74bb2b8fdf9681f0f27792b0f10acbb7adbc0988b5f8497d88",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 0,
+            "platformLibrary": 0
+          },
+          "nativeRelationships": [],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 1,
+            "observed": 18
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 19,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 1,
+            "observed": 18,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 19
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 3,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 2,
+              "confidence": "VeryHigh",
+              "host": "github.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "literalCount": 3,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/baanderson40/Tradesies"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://github.com/baanderson40/Tradesies"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/baanderson40/Tradesies/main/images/icon.png"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+        "internalName": "Tradesies",
+        "manifestVersion": "0.1.0.0",
+        "observationId": 155400,
+        "observationKey": "manifest-3709761abc2374e97b8efae71143",
+        "repositoryUrl": "https://github.com/baanderson40/Tradesies",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 96093
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 1,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 3,
+        "uncompressedBytes": 372054
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-c84b4facb63d1b95",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-96093",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-8fccfc7ad948357615a9",
+        "variantId": 96093,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:11:01Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "bf22b935d140ce69dfa14d59401d6dcd0559247adbc591da7a5e08fe26f37b4a",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/baanderson40/Tradesies"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/baanderson40/Tradesies",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 11,
+    "scanned_at_utc": "2027-01-01T09:11:01Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_id": 34,
+    "source_repository": "https://github.com/baanderson40/Tradesies",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 96093
+  },
+  "schema": "omega.security-evidence.variant.v2",
+  "source": {
+    "content_sha256": "352b267293aaac44e13d6d92eb767793331954cdfcb81496fc4ef71103a8f7e2",
+    "curated_id": "williamw1979-ffxiv",
+    "description": "Community mirror/aggregate that overlaps the primary Puni.sh catalog; enabled so Omega can expose explicit source choice without repeated startup downloads.",
+    "discovered_by": "curated-sources.json",
+    "enabled_by_default": 1,
+    "etag": "\"561bfecc15118059eef8dfebccb6c19746557cb0b3060c004130fdb1f2692fbc\"",
+    "highest_api": 15,
+    "integrate_with_dalamud": 0,
+    "is_official": 0,
+    "kind": "aggregator",
+    "last_checked_utc": "2026-12-31T10:15:06Z",
+    "last_error": "",
+    "last_modified": "",
+    "last_success_utc": "2026-12-31T10:15:06Z",
+    "name": "WilliamW1979 FFXIV mirror",
+    "plugin_count": 484,
+    "provider": "WilliamW1979 FFXIV mirror",
+    "source_id": 34,
+    "source_repo_url": "",
+    "url": "https://raw.githubusercontent.com/WilliamW1979/FFXIV/main/repository.json"
+  },
+  "sourceId": 34,
+  "variant": {
+    "active": 1,
+    "applicable_version": "any",
+    "assembly_version": "0.1.0.0",
+    "author": "baanderson40",
+    "authors_json": [
+      "baanderson40"
+    ],
+    "category_tags_json": [],
+    "changelog": "",
+    "dalamud_api_level": 15,
+    "description": "A mule character collects items and gil from your alts, hands them out, or keeps each alt at a set amount, using two game clients on one PC. Requires AutoRetainer (character list), Lifestream (relogs and world travel) and MappingTheRealm (walking). Use /tradesies to open.",
+    "dip17_channel": "",
+    "download_count": 7,
+    "download_link_install": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+    "download_link_testing": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+    "download_link_update": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+    "first_seen_utc": "2026-12-31T10:15:06Z",
+    "icon_url": "https://raw.githubusercontent.com/baanderson40/Tradesies/main/images/icon.png",
+    "image_urls_json": [],
+    "is_hide": 0,
+    "is_testing_exclusive": 0,
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "last_update": 1798654839,
+    "minimum_dalamud_version": null,
+    "name": "Tradesies",
+    "plugin_id": 1804,
+    "punchline": "Trade items and gil between your characters.",
+    "raw_manifest_json": {
+      "AcceptsFeedback": true,
+      "ApplicableVersion": "any",
+      "AssemblyVersion": "0.1.0.0",
+      "Author": "baanderson40",
+      "CanUnloadAsync": false,
+      "DalamudApiLevel": 15,
+      "Description": "A mule character collects items and gil from your alts, hands them out, or keeps each alt at a set amount, using two game clients on one PC. Requires AutoRetainer (character list), Lifestream (relogs and world travel) and MappingTheRealm (walking). Use /tradesies to open.",
+      "DownloadCount": 7,
+      "DownloadLinkInstall": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+      "DownloadLinkTesting": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+      "DownloadLinkUpdate": "https://github.com/baanderson40/Tradesies/releases/download/v0.1.0.0/latest.zip",
+      "FeedbackMessage": "Please report issues or suggestions via GitHub.",
+      "IconUrl": "https://raw.githubusercontent.com/baanderson40/Tradesies/main/images/icon.png",
+      "InternalName": "Tradesies",
+      "IsHide": false,
+      "IsTestingExclusive": false,
+      "LastUpdate": 1798654839,
+      "LoadPriority": 0,
+      "LoadRequiredState": 0,
+      "LoadSync": false,
+      "Name": "Tradesies",
+      "Punchline": "Trade items and gil between your characters.",
+      "RepoUrl": "https://github.com/baanderson40/Tradesies",
+      "SourceRepo": "https://raw.githubusercontent.com/NexusFFXIV/DalamudRepo/main/all-repo.json",
+      "Tags": [
+        "trade",
+        "alts",
+        "gil",
+        "multibox"
+      ]
+    },
+    "repo_url": "https://github.com/baanderson40/Tradesies",
+    "source_entry_key": "tradesies|0.1.0.0|15|0|444",
+    "source_id": 34,
+    "tags_json": [
+      "trade",
+      "alts",
+      "gil",
+      "multibox"
+    ],
+    "testing_assembly_version": null,
+    "testing_dalamud_api_level": null,
+    "variant_id": 96093
+  },
+  "variantId": 96093
+}

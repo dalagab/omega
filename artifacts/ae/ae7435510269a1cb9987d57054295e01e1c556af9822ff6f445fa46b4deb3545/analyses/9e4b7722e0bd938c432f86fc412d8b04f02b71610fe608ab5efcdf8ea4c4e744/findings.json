@@ -1,0 +1,147 @@
+[
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "metadata:SharpGen.Runtime.dll: OpenProcess",
+      "il:SharpGen.Runtime.dll:SharpGen.Runtime.PlatformDetection.GetCurrentProcessToken+0xb: call SharpGen.Runtime.PlatformDetection.OpenProcessToken -> advapi32.dll!OpenProcessToken: OpenProcess",
+      "artifact:SharpGen.Runtime.dll: OpenProcess"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "process",
+    "description": "Contains indicators for invoking command shells or PowerShell.",
+    "evidence_json": [
+      "artifact:LiteDB.dll: System.Management.Automation"
+    ],
+    "rule_id": "shell.powershell",
+    "severity": "high",
+    "title": "Shell or PowerShell invocation"
+  },
+  {
+    "category": "automation",
+    "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use.",
+    "evidence_json": [
+      "il:HexaGen.Runtime.dll:HexaGen.Runtime.LibraryLoader.LoadLibrary+0x1: callvirt LibraryNameCallback.Invoke",
+      "il:HexaGen.Runtime.dll:HexaGen.Runtime.LibraryLoader.LoadLibrary+0x12: callvirt LibraryExtensionCallback.Invoke"
+    ],
+    "rule_id": "automation.game.ui.callback",
+    "severity": "caution",
+    "title": "Game UI callback/control"
+  },
+  {
+    "category": "dynamic-code",
+    "description": "References APIs that can load code dynamically at runtime.",
+    "evidence_json": [
+      "metadata:MessagePack.dll: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x42: newobj System.Reflection.Emit.DynamicMethod..ctor: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x48: callvirt System.Reflection.Emit.DynamicMethod.GetILGenerator: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x54: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x70: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x7c: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateGetter+0x87: callvirt System.Reflection.Emit.ILGenerator.Emit: Reflection.Emit",
+      "il:MessagePack.dll:FieldSlot`1.CreateSetter+0x4f: newobj System.Reflection.Emit.DynamicMethod..ctor: Reflection.Emit"
+    ],
+    "rule_id": "dynamic.assembly",
+    "severity": "caution",
+    "title": "Dynamic assembly loading"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:MessagePack.dll: s://github.com/Cysharp/MessagePack-CSharp",
+      "artifact:LiteDB.dll: s://github.com/mbdavid/LiteDB",
+      "artifact:LiteDB.dll: C:\\projects\\litedb\\LiteDB\\obj\\Release\\netstandard2.0\\LiteDB.pdb",
+      "artifact:SharpCompress.dll: f:\\g",
+      "artifact:Weave.Core.dll: \\\\?\\UNC\\",
+      "artifact:Weave.dll: s://git.eauldane.dev/Eauldane/Weave"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:Weave.dll: SigScanner",
+      "metadata:Weave.dll: Dalamud.Hooking",
+      "metadata:Weave.dll: HookFromAddress",
+      "il:Weave.dll:Weave.NativeActorRouting..ctor+0x82: callvirt Dalamud.Plugin.Services.ISigScanner.GetStaticAddressFromSig: SigScanner",
+      "il:Weave.dll:Weave.NativeActorHooks..ctor+0x239: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:Weave.dll:Weave.NativeScreenViews..ctor+0x3a: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "il:Weave.dll:Weave.NativeAnimationHooks..ctor+0x9a: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "il:Weave.dll:Weave.NativeAnimationHooks..ctor+0x157: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:Microsoft.Extensions.DependencyInjection.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:Microsoft.Extensions.Logging.Abstractions.dll: System.Runtime.InteropServices.DllImport",
+      "metadata:HexaGen.Runtime.dll: NativeLibrary.Load",
+      "il:HexaGen.Runtime.dll:HexaGen.Runtime.FunctionTable.Load+0x9: callvirt HexaGen.Runtime.INativeContext.TryGetProcAddress: GetProcAddress",
+      "il:HexaGen.Runtime.dll:HexaGen.Runtime.LibraryLoader.LoadLibrary+0x3c: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "il:HexaGen.Runtime.dll:HexaGen.Runtime.NativeLibraryContext..ctor+0x8: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+      "artifact:HexaGen.Runtime.dll: LoadLibrary",
+      "artifact:HexaGen.Runtime.dll: GetProcAddress"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "artifact:MessagePack.dll: System.Diagnostics.Process",
+      "artifact:MessagePack.dll: ProcessStartInfo",
+      "artifact:LiteDB.dll: System.Diagnostics.Process",
+      "artifact:LiteDB.dll: ProcessStartInfo",
+      "metadata:Weave.Core.dll: System.Diagnostics.Process",
+      "il:Weave.Core.dll:Weave.Core.ResourceCacheRecovery.IsProcessAlive+0x38: call System.Diagnostics.Process.GetProcessById: System.Diagnostics.Process",
+      "il:Weave.Core.dll:Weave.Core.ResourceCacheRecovery.IsProcessAlive+0x3f: callvirt System.Diagnostics.Process.get_StartTime: System.Diagnostics.Process",
+      "artifact:Weave.Core.dll: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:LiteDB.dll: FileStream",
+      "metadata:LiteDB.dll: File.Delete",
+      "metadata:LiteDB.dll: File.Move",
+      "il:LiteDB.dll:LiteDB.StreamExtensions.FlushToDisk+0xc: callvirt System.IO.FileStream.Flush: FileStream",
+      "il:LiteDB.dll:LiteDB.Engine.FileStreamFactory.GetStream+0x3f: call LiteDB.Engine.FileStreamFactory.Exists: FileStream",
+      "il:LiteDB.dll:LiteDB.Engine.FileStreamFactory.GetStream+0x59: newobj System.IO.FileStream..ctor: FileStream",
+      "il:LiteDB.dll:LiteDB.Engine.FileStreamFactory.GetLength+0x1: call LiteDB.Engine.FileStreamFactory.Exists: FileStream",
+      "il:LiteDB.dll:LiteDB.Engine.FileStreamFactory.GetLength+0x44: newobj System.IO.FileStream..ctor: FileStream"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "package",
+    "description": "The plugin package contains native-library payloads in addition to managed plugin files.",
+    "evidence_json": [
+      "blake3_dotnet.dll",
+      "meshoptimizer.dll",
+      "DirectXTex.dll"
+    ],
+    "rule_id": "package.native-library",
+    "severity": "informational",
+    "title": "Bundled native libraries"
+  }
+]

@@ -1,0 +1,2990 @@
+{
+  "analysis": {
+    "analysisId": "53e0e50579fff098b75e12649663442cc8f8ccfc73ba95c30244bdd20c4497af",
+    "artifactSha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+    "path": "artifacts/80/80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6/analyses/53e0e50579fff098b75e12649663442cc8f8ccfc73ba95c30244bdd20c4497af",
+    "recordCount": 29833
+  },
+  "current": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+    "artifact_url": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+    "assembly_version": "2.0.0.7",
+    "automation_capabilities_json": [
+      {
+        "automationLevel": "ui-automation",
+        "capabilityId": "game.ui.callback",
+        "confidence": "very-high",
+        "evidence": [
+          "il:MappingTheRealm.dll:MappingTheRealm.AddonHelper.Click+0x5c: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.ReceiveEvent",
+          "il:MappingTheRealm.dll:MappingTheRealm.AddonHelper.Select+0x6e: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.FireCallback"
+        ],
+        "indirect": false,
+        "label": "Game UI callback/control",
+        "reachable": true,
+        "reason": "Invokes game-addon callback or event mechanisms that can drive game UI state."
+      }
+    ],
+    "automation_level": "ui-automation",
+    "capabilities_json": [
+      "Dynamic code loading",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Native/PInvoke",
+      "Process execution"
+    ],
+    "caution_count": 6,
+    "critical_count": 0,
+    "error": "",
+    "findings_json": [
+      {
+        "category": "process",
+        "description": "References APIs that can launch external programs or shell commands.",
+        "evidence": [
+          "artifact:SharpDX.dll: CreateProcess",
+          "metadata:MappingTheRealm.Core.dll: System.Diagnostics.Process",
+          "il:MappingTheRealm.Core.dll:MappingTheRealm.Ground.Build.PerchFilter.Run+0x6: call System.Diagnostics.Process.GetCurrentProcess: System.Diagnostics.Process",
+          "il:MappingTheRealm.Core.dll:MappingTheRealm.Ground.Build.PerchFilter.Run+0xd: callvirt System.Diagnostics.Process.get_TotalProcessorTime: System.Diagnostics.Process",
+          "il:MappingTheRealm.Core.dll:MappingTheRealm.Ground.Build.PerchFilter.Run+0x91: callvirt System.Diagnostics.Process.get_TotalProcessorTime: System.Diagnostics.Process",
+          "il:MappingTheRealm.Core.dll:MappingTheRealm.Ground.Build.PerchFilter.Run+0xe46: callvirt System.Diagnostics.Process.get_TotalProcessorTime: System.Diagnostics.Process",
+          "artifact:MappingTheRealm.Core.dll: System.Diagnostics.Process",
+          "metadata:MappingTheRealm.dll: System.Diagnostics.Process"
+        ],
+        "ruleId": "process.launch",
+        "severity": "caution",
+        "title": "Process execution"
+      },
+      {
+        "category": "native",
+        "description": "References P/Invoke or dynamic native library loading.",
+        "evidence": [
+          "metadata:SharpDX.dll: DllImportAttribute",
+          "metadata:SharpDX.dll: GetProcAddress",
+          "il:SharpDX.dll:SharpDX.Utilities.GetProcAddress+0x2: call SharpDX.Utilities.GetProcAddress_ -> kernel32!GetProcAddress: GetProcAddress",
+          "artifact:SharpDX.dll: GetProcAddress",
+          "metadata:SharpDX.DXGI.dll: DllImportAttribute",
+          "metadata:SharpDX.DXGI.dll: LoadLibrary",
+          "metadata:SharpDX.DXGI.dll: GetProcAddress",
+          "artifact:SharpDX.DXGI.dll: LoadLibrary"
+        ],
+        "ruleId": "native.pinvoke",
+        "severity": "caution",
+        "title": "Unmanaged/native API access"
+      },
+      {
+        "category": "game-memory",
+        "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+        "evidence": [
+          "metadata:MappingTheRealm.dll: SigScanner",
+          "metadata:MappingTheRealm.dll: Dalamud.Hooking",
+          "metadata:MappingTheRealm.dll: HookFromAddress",
+          "il:MappingTheRealm.dll:MappingTheRealm.DiveMovement.TryStart+0xf: call MappingTheRealm.Svc.get_SigScanner: SigScanner",
+          "il:MappingTheRealm.dll:MappingTheRealm.DiveMovement.TryStart+0x1b: callvirt Dalamud.Plugin.Services.ISigScanner.TryScanText: SigScanner",
+          "il:MappingTheRealm.dll:MappingTheRealm.DiveMovement.DescribeStartFailure+0x1b: call MappingTheRealm.Svc.get_SigScanner: SigScanner",
+          "il:MappingTheRealm.dll:MappingTheRealm.DiveMovement.DescribeStartFailure+0x27: callvirt Dalamud.Plugin.Services.ISigScanner.TryScanText: SigScanner",
+          "il:MappingTheRealm.dll:MappingTheRealm.InteractionDescent.TryStart+0xf: call MappingTheRealm.Svc.get_SigScanner: SigScanner"
+        ],
+        "ruleId": "game.hooking",
+        "severity": "caution",
+        "title": "Game memory/signature hooking"
+      },
+      {
+        "category": "filesystem",
+        "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+        "evidence": [
+          "artifact:MappingTheRealm.dll: \\\\{\\d\\}"
+        ],
+        "ruleId": "filesystem.external-path",
+        "severity": "caution",
+        "title": "Hard-coded external file path"
+      },
+      {
+        "category": "dynamic-code",
+        "description": "References APIs that can load code dynamically at runtime.",
+        "evidence": [
+          "metadata:MappingTheRealm.dll: AssemblyLoadContext",
+          "il:MappingTheRealm.dll:MappingTheRealm.Navigation.NavigationDiagnostics.ReportMemory+0x99: call System.Runtime.Loader.AssemblyLoadContext.GetLoadContext: AssemblyLoadContext",
+          "il:MappingTheRealm.dll:MappingTheRealm.Navigation.NavigationDiagnostics.ReportMemory+0xaa: call System.Runtime.Loader.AssemblyLoadContext.get_All: AssemblyLoadContext",
+          "il:MappingTheRealm.dll:MappingTheRealm.Navigation.NavigationDiagnostics.ReportMemory+0xcc: callvirt System.Runtime.Loader.AssemblyLoadContext.get_Assemblies: AssemblyLoadContext",
+          "il:MappingTheRealm.dll:MappingTheRealm.Navigation.NavigationDiagnostics.ReportMemory+0xfb: callvirt System.Runtime.Loader.AssemblyLoadContext.get_Name: AssemblyLoadContext",
+          "artifact:MappingTheRealm.dll: AssemblyLoadContext"
+        ],
+        "ruleId": "dynamic.assembly",
+        "severity": "caution",
+        "title": "Dynamic assembly loading"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for game ui callback/control. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+        "evidence": [
+          "il:MappingTheRealm.dll:MappingTheRealm.AddonHelper.Click+0x5c: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.ReceiveEvent",
+          "il:MappingTheRealm.dll:MappingTheRealm.AddonHelper.Select+0x6e: call FFXIVClientStructs.FFXIV.Component.GUI.AtkUnitBase.FireCallback"
+        ],
+        "ruleId": "automation.game.ui.callback",
+        "severity": "caution",
+        "title": "Game UI callback/control"
+      },
+      {
+        "category": "filesystem",
+        "description": "References APIs commonly used to create, modify, move, or delete files.",
+        "evidence": [
+          "il:SharpDX.dll:SharpDX.IO.NativeFile.ReadAllBytes+0x8: newobj SharpDX.IO.NativeFileStream..ctor: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFile.ReadAllText+0x8: newobj SharpDX.IO.NativeFileStream..ctor: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream..ctor+0x34: call SharpDX.IO.NativeFileStream.MarshalGetLastWin32Error: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream.Flush+0x12: call SharpDX.IO.NativeFileStream.MarshalGetLastWin32Error: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream.Seek+0x16: call SharpDX.IO.NativeFileStream.MarshalGetLastWin32Error: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream.SetLength+0x16: call SharpDX.IO.NativeFileStream.MarshalGetLastWin32Error: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream.SetLength+0x33: call SharpDX.IO.NativeFileStream.MarshalGetLastWin32Error: FileStream",
+          "il:SharpDX.dll:SharpDX.IO.NativeFileStream.Read+0x2f: call SharpDX.IO.NativeFileStream.Read: FileStream"
+        ],
+        "ruleId": "filesystem.write",
+        "severity": "informational",
+        "title": "Filesystem write access"
+      }
+    ],
+    "high_count": 0,
+    "highest_severity": "caution",
+    "informational_count": 1,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 6608243,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "2.0.0.7",
+        "artifactBytes": 6608243,
+        "artifactSha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+        "catalogAssemblyVersion": "2.0.0.7",
+        "manifestInternalName": "MappingTheRealm",
+        "manifestPath": "MappingTheRealm.json",
+        "manifestRepositoryUrl": "",
+        "resolvedArtifactUrl": "https://s3.puni.sh/plugins/197/versions/2.0.0.7.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=root%2F20270101%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20270101T091026Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8d58ae7e413a537ed9534ef15b68581d505b1979cd46dacb7f2d4b236f5a1164",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": true
+          }
+        ],
+        "level": "ui-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 9,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 9,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Dynamic code loading",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Native/PInvoke",
+        "Process execution"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.memory.read",
+        "game.ui.callback",
+        "native.interop",
+        "process.execute",
+        "process.inspect"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 6,
+        "critical": 0,
+        "high": 0,
+        "informational": 1
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "caution",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 135,
+          "exactVersionObservedCount": 126,
+          "families": {
+            "managed-assembly": 121,
+            "native": 9,
+            "nuget": 5
+          },
+          "fingerprint": "e3172e6a2129aa5c0aa1f0e03b19e12bacc311f8d251c89ab8fcaca2f6ffb140",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 26,
+            "platformLibrary": 21
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "SharpDX.Direct3D11.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "D3D11CreateDevice",
+              "library": "d3d11.dll",
+              "managedName": "D3D11CreateDevice_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "SharpDX.Direct3D11.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "D3D11On12CreateDevice",
+              "library": "d3d11.dll",
+              "managedName": "D3D11On12CreateDevice_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompile",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompile_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompile2",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompile2_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompileFromFile",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompileFromFile_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompressShaders",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompressShaders_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateFunctionLinkingGraph",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateFunctionLinkingGraph_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateLinker",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateLinker_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDecompressShaders",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDecompressShaders_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDisassemble",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDisassemble_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDisassembleRegion",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDisassembleRegion_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetBlobPart",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetBlobPart_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetDebugInfo",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetDebugInfo_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetInputAndOutputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetInputAndOutputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetInputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetInputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetOutputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetOutputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetTraceInstructionOffsets",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetTraceInstructionOffsets_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DLoadModule",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DLoadModule_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DPreprocess",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DPreprocess_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReadFileToBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReadFileToBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReflect",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReflect_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReflectLibrary",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReflectLibrary_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DSetBlobPart",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DSetBlobPart_",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 8,
+            "observed": 122,
+            "required": 5
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 130,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 5,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 8,
+            "observed": 122,
+            "optional": 0,
+            "required": 5,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 135
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 2,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "literalCount": 2,
+          "networkCapabilityObserved": false,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {
+            "managedCallSites": 39925
+          },
+          "truncated": true
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/oleg-st/ZstdSharp.git"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "puni.sh",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "unrecognised public host",
+            "url": "https://puni.sh/api/plugins/icon/197"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+        "internalName": "MappingTheRealm",
+        "manifestVersion": "2.0.0.7",
+        "observationId": 154732,
+        "observationKey": "manifest-fe6ac4d9b8b368a646a864ebc40d",
+        "repositoryUrl": "https://github.com/PunishXIV/MappingTheRealm",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 95695
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 8,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 13,
+        "uncompressedBytes": 11047646
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-f6f14b8562de0d1a",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-95695",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-bc371c02680fefcacecd",
+        "variantId": 95695,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:10:25Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/PunishXIV/MappingTheRealm"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/PunishXIV/MappingTheRealm",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 9,
+    "scanned_at_utc": "2027-01-01T09:10:25Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_repository": "https://github.com/PunishXIV/MappingTheRealm",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 95695
+  },
+  "derived": {
+    "dependencyDrift": [],
+    "scanLineage": {
+      "artifact_changed": 0,
+      "assembly_version_changed": 0,
+      "change_basis": "baseline",
+      "current_artifact_sha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+      "current_assembly_version": "2.0.0.7",
+      "current_scan_id": 9,
+      "current_scanner_version": "2.15.0",
+      "current_source_commit": "",
+      "detected_at_utc": "2027-01-01T09:10:30Z",
+      "previous_artifact_sha256": "",
+      "previous_assembly_version": "",
+      "previous_scan_id": null,
+      "previous_scanner_version": "",
+      "previous_source_commit": "",
+      "scanner_changed": 0,
+      "source_changed": 0,
+      "variant_id": 95695
+    },
+    "sourceArtifactComparison": {
+      "artifact_dependency_count": 59,
+      "artifact_only_count": 59,
+      "artifact_only_json": [
+        {
+          "componentKey": "assembly:dalamud",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "15.0.5.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:dalamud.bindings.imgui",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud.Bindings.ImGui",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:ffxivclientstructs",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "FFXIVClientStructs",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.58.1.9653"
+          ]
+        },
+        {
+          "componentKey": "assembly:interopgenerator.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "InteropGenerator.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina.excel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina.Excel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:mappingtherealm",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly"
+          ],
+          "name": "MappingTheRealm",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "2.0.0.7"
+          ]
+        },
+        {
+          "componentKey": "assembly:mappingtherealm.core",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "MappingTheRealm.Core",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "2.0.0.7"
+          ]
+        },
+        {
+          "componentKey": "assembly:mappingtherealm.worldtravel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "MappingTheRealm.WorldTravel",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "2.0.0.7"
+          ]
+        },
+        {
+          "componentKey": "assembly:newtonsoft.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Newtonsoft.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "13.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:serilog",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Serilog",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.3.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:sharpdx",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "SharpDX",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.2.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:sharpdx.d3dcompiler",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "SharpDX.D3DCompiler",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.2.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:sharpdx.direct3d11",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "SharpDX.Direct3D11",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.2.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:sharpdx.dxgi",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "SharpDX.DXGI",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "4.2.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "4.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.concurrent",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Concurrent",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.immutable",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Immutable",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.console",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Console",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.debug",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.Debug",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.process",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.Process",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.tracesource",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.TraceSource",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.globalization",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Globalization",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression.brotli",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression.Brotli",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression.zipfile",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression.ZipFile",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq.expressions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq.Expressions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.memory",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Memory",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.numerics.vectors",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Numerics.Vectors",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.reflection.extensions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Reflection.Extensions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.resources.resourcemanager",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Resources.ResourceManager",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "4.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.extensions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Extensions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.interopservices",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.InteropServices",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "4.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.intrinsics",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Intrinsics",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.loader",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.Loader",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.security.cryptography",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Security.Cryptography",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.encoding",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Encoding",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.encodings.web",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Encodings.Web",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.text.regularexpressions",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Text.RegularExpressions",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "4.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.tasks.parallel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Tasks.Parallel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.thread",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Thread",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0",
+            "9.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:zstdsharp",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly",
+            "managed-assembly-reference"
+          ],
+          "name": "ZstdSharp",
+          "requirements": [
+            "bundled",
+            "observed"
+          ],
+          "versions": [
+            "0.8.7.0"
+          ]
+        },
+        {
+          "componentKey": "native:d3d11",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "d3d11.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:d3dcompiler_47",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "d3dcompiler_47.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:dxgi",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "dxgi.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:kernel32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "kernel32",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:ole32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "ole32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:user32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "user32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "nuget:sharpdx",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "SharpDX",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.2.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:sharpdx.d3dcompiler",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "SharpDX.D3DCompiler",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.2.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:sharpdx.direct3d11",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "SharpDX.Direct3D11",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.2.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:sharpdx.dxgi",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "SharpDX.DXGI",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "4.2.0"
+          ]
+        },
+        {
+          "componentKey": "nuget:zstdsharp.port",
+          "componentKind": "nuget",
+          "kinds": [
+            "nuget-resolved"
+          ],
+          "name": "ZstdSharp.Port",
+          "requirements": [
+            "required"
+          ],
+          "versions": [
+            "0.8.7"
+          ]
+        }
+      ],
+      "artifact_project_sha256": "",
+      "compared_at_utc": "2027-01-01T09:10:30Z",
+      "comparison_id": 3,
+      "comparison_status": "source-unavailable",
+      "matched_component_count": 0,
+      "requirement_mismatch_count": 0,
+      "requirement_mismatches_json": [],
+      "scan_id": 9,
+      "source_available": 0,
+      "source_dependency_count": 0,
+      "source_only_count": 0,
+      "source_only_json": [],
+      "source_project_sha256": "",
+      "variant_id": 95695,
+      "version_mismatch_count": 0,
+      "version_mismatches_json": []
+    }
+  },
+  "derivedEvidence": {
+    "advisoryMatches": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0095/95695/advisory-matches.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyIssues": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0095/95695/dependency-issues.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyResolutions": {
+      "files": [
+        {
+          "bytes": 130092,
+          "encoding": "json",
+          "path": "derived/variants/0095/95695/dependency-resolutions.json",
+          "recordDigest": "a4ab4b4edd94a9519ef3229fd5c961a8a5d1885110ec30acd915d4c496e9a3dd",
+          "records": 135,
+          "sha256": "dc6123e0c949466c89f46905c68e4d01fab85e0b6196ae21e495dc3af08e2b93"
+        }
+      ],
+      "recordDigest": "a4ab4b4edd94a9519ef3229fd5c961a8a5d1885110ec30acd915d4c496e9a3dd",
+      "records": 135
+    },
+    "sourceAnalysisCache": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0095/95695/source-analysis-cache.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "formatVersion": 2,
+  "lifecycle": {
+    "catalogRevision": "",
+    "identityFingerprint": "f305685bdaf8ae77f9564b166731a107ea111452c563fcce96b78d36d35df2a7",
+    "schema": "omega.security-evidence.variant-lifecycle.v1",
+    "state": "active"
+  },
+  "observations": {
+    "collections": {
+      "artifactIdentity": {
+        "backingDataset": "artifactIdentity",
+        "collectionSchema": "omega.sigmascope.observation.artifact-identity.v1",
+        "completeness": "retained",
+        "recordDigest": "f145863a045a675bff2a3fc3e61b5b18567b9b1105b4fe96c9e8ac994a5476a1",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "binaryClassifications": {
+        "backingDataset": "binaryClassifications",
+        "collectionSchema": "omega.sigmascope.observation.binary-classifications.v1",
+        "completeness": "retained",
+        "recordDigest": "fce41226e9259b674c2f9706bc39bba22e3562b8da91ec5784ab475e2328f32b",
+        "records": 8,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "dependencies": {
+        "backingDataset": "dependencies",
+        "collectionSchema": "omega.sigmascope.observation.dependencies.v1",
+        "completeness": "retained",
+        "recordDigest": "de68dd3287b642635576bfc45dad47a2314962c96332077e09f43e4989f6fb05",
+        "records": 135,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "developerProfile": {
+        "backingDataset": "compact-report",
+        "collectionSchema": "omega.sigmascope.input.developer-profile.v1",
+        "completeness": "retained-summary",
+        "recordDigest": "a2662eabea248e62f1e60f536f005467592a1336d237fcf21b36074f72b904ca",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "developer-claim",
+        "srlEligible": true
+      },
+      "ipcIntegrations": {
+        "backingDataset": "ipc",
+        "collectionSchema": "omega.sigmascope.observation.ipc.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedAssemblies": {
+        "backingDataset": "assemblies",
+        "collectionSchema": "omega.sigmascope.observation.managed-assemblies.v1",
+        "completeness": "retained",
+        "recordDigest": "643fe5ab15fac3985a8b2e79da96f62471c2461fd72abdc29ad4f1e1af0dc41f",
+        "records": 8,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedCallSites": {
+        "backingDataset": "calls",
+        "collectionSchema": "omega.sigmascope.observation.managed-calls.v1",
+        "completeness": "retained",
+        "recordDigest": "21355e4cf39d8a325c13683e71d380b5d9d393f77acaf8537724ce1f9ed9a72d",
+        "records": 20000,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedReachability": {
+        "backingDataset": "reachability",
+        "collectionSchema": "omega.sigmascope.observation.managed-reachability.v1",
+        "completeness": "retained",
+        "recordDigest": "d816c0ceb3dcec9c54d960f5a72a4a8680d7b5162a337c8319de241109ed57f5",
+        "records": 2001,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedSymbols": {
+        "backingDataset": "symbols",
+        "collectionSchema": "omega.sigmascope.observation.managed-symbols.v1",
+        "completeness": "retained",
+        "recordDigest": "c165114bc9c5da43c11ba28ff90f298c015190246883b39198be9a0a5081d9e6",
+        "records": 7483,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "manifestObservation": {
+        "backingDataset": "manifestObservation",
+        "collectionSchema": "omega.sigmascope.observation.manifest.v1",
+        "completeness": "retained",
+        "recordDigest": "518815b2a4b80778ad8a45171ac63bd4a36d36e55cf623679bf07b53b8ff71d5",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "namespaceImports": {
+        "backingDataset": "imports",
+        "collectionSchema": "omega.sigmascope.observation.namespace-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "nativeImports": {
+        "backingDataset": "nativeImports",
+        "collectionSchema": "omega.sigmascope.observation.native-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "5f3e08c0e2acad7a2e618f17c8c110fa45ac8c699196e6cf77ac79366a494ed0",
+        "records": 47,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "networkEndpoints": {
+        "backingDataset": "networkEndpoints",
+        "collectionSchema": "omega.sigmascope.observation.network-endpoints.v1",
+        "completeness": "retained",
+        "recordDigest": "eeb73d87a53667a456fcd6e54c2ec3471b6fb72f1b86730c430771d2134ca027",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "secondarySecurity": {
+        "backingDataset": "secondarySecurity",
+        "collectionSchema": "omega.sigmascope.observation.secondary-security.v1",
+        "completeness": "retained",
+        "recordDigest": "3581a6e88420461436e2e56f3e1c9914ec2cfcf8f886d3fcebc188bea9262c37",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "hygiene-evidence",
+        "srlEligible": true
+      },
+      "sourceAttribution": {
+        "backingDataset": "sourceAttribution",
+        "collectionSchema": "omega.sigmascope.observation.source-attribution.v1",
+        "completeness": "retained",
+        "recordDigest": "4252219282bee08342084bcb7def2972baa4b4d0df2afd2932c1b4c81c58cdba",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "sourceFiles": {
+        "backingDataset": "sourceFiles",
+        "collectionSchema": "omega.sigmascope.observation.source-files.v1",
+        "completeness": "retained",
+        "recordDigest": "d1bd1cc487557b1f93f5a974ab6077b7fdeb8ec5157bf67026d8329e55c1016e",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "staticPatternMatches": {
+        "backingDataset": "staticPatternMatches",
+        "collectionSchema": "omega.sigmascope.observation.static-pattern-matches.v1",
+        "completeness": "retained",
+        "recordDigest": "df8ee9945385ec1218fc4e0aa1da60784cbdecec0dc935d1b45ff16ded1f88b6",
+        "records": 104,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      }
+    },
+    "contractRevision": "observations-v1-1e78d17eb03ed5c4",
+    "legacyCompatibility": false,
+    "missingCollections": [
+      "sourceBuildEdges",
+      "sourceBuildEnvironment",
+      "sourceBuildInputs",
+      "sourceBuildProjects",
+      "sourceConditions",
+      "sourceDataFlow",
+      "sourceDependencyDeclarations",
+      "sourceFlowEdges",
+      "sourceOperations",
+      "sourceProvenance",
+      "sourceReleaseWorkflows",
+      "sourceTriggers"
+    ],
+    "observationDigest": "obs-ba2e2ce2348d858f66dac9a934843025ce497b540b9391a828eb9082c951f400",
+    "providerRevisions": {
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f"
+    },
+    "schema": "omega.sigmascope.observation-contract.v1"
+  },
+  "plugin": {
+    "active": 1,
+    "canonical_name": "MappingTheRealm",
+    "first_seen_utc": "2026-11-25T12:26:50Z",
+    "internal_name": "MappingTheRealm",
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "plugin_id": 1690
+  },
+  "pluginId": 1690,
+  "presentation": {
+    "images": [],
+    "plugin": {
+      "description": "MappingTheRealm (MTR) is a Dalamud plugin for Final Fantasy XIV, made by Knightmore for Puni.sh. It plans routes and moves your character along them, handling walking and flying within a zone as well as travel between territories, housing wards and worlds.",
+      "images": [
+        "https://raw.githubusercontent.com/PunishXIV/MappingTheRealm/main/icon_punish.png"
+      ],
+      "nsfw": false,
+      "official": false,
+      "richCard": true,
+      "richnessScore": 11310,
+      "summary": "From here to there, by land, sea, sky, or aetheryte.",
+      "webEnriched": true
+    },
+    "projectRepository": "https://github.com/PunishXIV/MappingTheRealm",
+    "schema": "omega.evidence.presentation.v1",
+    "website": {
+      "description": "From here to there, by land, sea, sky, or aetheryte.",
+      "homepage": "",
+      "images": [
+        "https://raw.githubusercontent.com/PunishXIV/MappingTheRealm/main/icon_punish.png"
+      ],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source",
+          "url": "https://github.com/PunishXIV/MappingTheRealm"
+        }
+      ],
+      "omegaBannerUrl": "",
+      "readmeExcerpt": "<p align=\"center\">\n  <img src=\"icon_punish.png\" alt=\"MappingTheRealm icon\" width=\"160\">\n</p>\n\n# MappingTheRealm\n\nMappingTheRealm (MTR) is a [Dalamud](https://github.com/goatcorp/Dalamud) plugin for Final Fantasy XIV, made by [Knightmore](https://github.com/Knightmore) for [Puni.sh](https://puni.sh/). It plans routes and moves your character along them, handling walking and flying within a zone as well as travel between territories, housing wards and worlds.\n\n## Features\n\n- **Local navigation.** Walk or fly to coordinates, your target or the map flag. Jumps and drops are on by default and can be turned off.\n- **World travel.** Combine teleports, Aethernet, zone exits and other transport in one route. Compare the estimated time and gil before you leave.\n- **Housing and World Visit.** Travel to a ward or plot, or request a visit to another world.\n- **Map tools.** Travel, preview or save an address with a click on the game map. Mark areas to avoid.\n- **Exploration.** Find undiscovered map regions, aether currents, sightseeing vistas and locked transport.\n- **Fishing.** Find reachable fishing stands and travel to them.\n- **Quest guidance.** Travel to a quest objective, or follow directions while you move yourself.\n- **Plugin integration.** Other plugins can use MTR through a typed IPC client. A bridge supports many existing vnavmesh integrations during the migration phase.\n\nThe interface is available in English, German, French, Japanese, Korean, and Simplified and Traditional Chinese.\n\n## Installation\n\n1. Enter `/xlsettings` in game and open the **Experimental** tab.\n2. Add `https://love.puni.sh/ment.json` under **Custom Plugin Repositories**, then save.\n3. Enter `/xlplugins`, search for **MappingTheRealm** and install it.\n\nIf you use vnavmesh, consider disabling it. MTR provides the legacy vnavmesh IPC channels only while vnavmesh is disabled or absent.\n\n## Quick start\n\n1. Enter `/mtr` to open the main window. The setup wizard opens on first installation.\n2. Let MTR build navigation data for the current zone. The first build of a zone can take a while. Later visits use the cache.\n3. Place a map flag and enter `/mtr flag` to travel there.\n4. Enter `/mtr stop` to cancel at any time.\n\n## Commands\n\n| Command | Action |\n| --- | --- |\n| `/mtr` | Open or close the main window |\n| `/mtr find [text]` | Search destinations and saved addresses |\n| `/mtr flag` | Travel to the map flag |\n| `/mtr address <number>` | Travel to a saved address |\n| `/mtr <district> <ward> [plot]` | Travel to a housing ward or plot |\n| `/mtr <world>` | Request a World Visit |\n| `/mtr travelplan <territory> [X Y Z]` | Preview a route without moving |\n| `/mtr movetarget`, `/mtr flytarget` | Walk or fly to the current target |\n| `/mtr moveflag`, `/mtr flyflag` | Walk or fly to the map flag in the current zone |\n| `/mtr stop` | Stop travel and local movement |\n\n## For plugin developers\n\nCopy [`MappingTheRealmIpc.cs`](IPC/MappingTheRealmIpc.cs) and [`MovementOptions.cs`](IPC/MovementOptions.cs) into your plugin. The client depends only on Dalamud.\n\n```csharp\nvar navigator = new MappingTheRealmIpc(pluginInterface);\n\nif (navigator.IsAvailable)\n    await navigator.PathToAsync(territoryId, position, cancellationToken);\n```\n\n## Building from source\n\nYou need Windows, the .NET 10 SDK and the Dalamud API 15 development files. Set `DALAMUD_HOME` if they are not in the default XIVLauncher folder.\n\n```powershell\ndotnet build MappingTheRealm/MappingTheRealm.csproj -c Release -p:Platform=x64\n```\n\nLoad `MappingTheRealm/bin/x64/Release/MappingTheRealm.dll` as a development plugin. A rebuild can reload the plugin in a running game.\n\n### Repository layout\n\n| Path | Contents |\n| --- | --- |\n| `MappingTheRealm/` | Dalamud plugin: interface, movement, flight navigation and game integration |\n| `MappingTheRealm.Core/` | Ground mesh, path search and jump generation, independent of the game |\n| `MappingTheRealm.WorldTravel/` | Travel graph and bundled travel data |\n| `IPC/` | Client files for other plugins |\n\n## Reporting a problem\n\nOpen **Travel > Overview** and choose **Save diagnostic report**. MTR saves a local JSON file and sends nothing. Review the file, then attach it to your report with the plugin version, the zone and what you expected to happen.\n\n## Credits\n\nMappingTheRealm began as a fork of [vnavmesh](https://github.com/awgil/ffxiv_navmesh) by Andrew Gilewsky (awgil) and its contributors. It has since been mostly rewritten, with many additional features. Thanks to Andrew for laying the foundation of navigation in this game.\n\n## License\n\nMappingTheRealm is licensed under the [GNU AGPL v3.0](LICENSE).\n\nMappingTheRealm is an unofficial project and is not affiliated with Square Enix.",
+      "title": "MappingTheRealm",
+      "url": "https://github.com/PunishXIV/MappingTheRealm"
+    }
+  },
+  "projection": {
+    "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+    "contractRevision": "projection-contract-v1-f507480528a1e6af",
+    "outputs": {
+      "automation": {
+        "recordDigest": "8b1f1806abc2dfa3db1339ae8d94d1c0668b93879ade994813f02d5b04b2cf70",
+        "records": 1
+      },
+      "behaviorConsistency": {
+        "recordDigest": "fe2670ef89392702ecbfe5014b2b24d0195040fc9cc2cbbc5d1803bd4d5cde61",
+        "records": 1
+      },
+      "capabilityIds": {
+        "recordDigest": "88484792b73076582df071e79e6bd83267c22b77b24622e09d9735efab19db9a",
+        "records": 9
+      },
+      "findings": {
+        "backingDataset": "findings",
+        "recordDigest": "99f0d49e237c6c6e7a1384289a4fd523fffe01a4119e51f74295f97e469cce7c",
+        "records": 7
+      }
+    },
+    "projectionRevision": "projection-v1-4a2803be4a38d234",
+    "recursiveInputsForbidden": [
+      "findings",
+      "permissionCandidates",
+      "automationCapabilities",
+      "behaviorConsistency"
+    ],
+    "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+    "schema": "omega.sigmascope.projection-contract.v1"
+  },
+  "scan": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+    "artifact_url": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+    "assembly_version": "2.0.0.7",
+    "capabilities_json": [
+      "Dynamic code loading",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Game UI callback/control",
+      "Hard-coded external file access",
+      "Native/PInvoke",
+      "Process execution"
+    ],
+    "caution_count": 6,
+    "critical_count": 0,
+    "error": "",
+    "high_count": 0,
+    "highest_severity": "caution",
+    "informational_count": 1,
+    "plugin_id": 1690,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 6608243,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "2.0.0.7",
+        "artifactBytes": 6608243,
+        "artifactSha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+        "catalogAssemblyVersion": "2.0.0.7",
+        "manifestInternalName": "MappingTheRealm",
+        "manifestPath": "MappingTheRealm.json",
+        "manifestRepositoryUrl": "",
+        "resolvedArtifactUrl": "https://s3.puni.sh/plugins/197/versions/2.0.0.7.zip?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=root%2F20270101%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20270101T091026Z&X-Amz-Expires=604800&X-Amz-SignedHeaders=host&X-Amz-Signature=8d58ae7e413a537ed9534ef15b68581d505b1979cd46dacb7f2d4b236f5a1164",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": true
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "ui-automation",
+            "capabilityId": "game.ui.callback",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Game UI callback/control",
+            "reachable": true
+          }
+        ],
+        "level": "ui-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-automation",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.ui.callback",
+            "label": "Game UI callback/control",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 9,
+          "observedConcreteDestinationCount": 2,
+          "observedDestinationWithoutProfileCount": 2,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 9,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Dynamic code loading",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Game UI callback/control",
+        "Hard-coded external file access",
+        "Native/PInvoke",
+        "Process execution"
+      ],
+      "capabilityIds": [
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.memory.read",
+        "game.ui.callback",
+        "native.interop",
+        "process.execute",
+        "process.inspect"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 6,
+        "critical": 0,
+        "high": 0,
+        "informational": 1
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "caution",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 135,
+          "exactVersionObservedCount": 126,
+          "families": {
+            "managed-assembly": 121,
+            "native": 9,
+            "nuget": 5
+          },
+          "fingerprint": "e3172e6a2129aa5c0aa1f0e03b19e12bacc311f8d251c89ab8fcaca2f6ffb140",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 26,
+            "platformLibrary": 21
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "SharpDX.Direct3D11.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "D3D11CreateDevice",
+              "library": "d3d11.dll",
+              "managedName": "D3D11CreateDevice_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "SharpDX.Direct3D11.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "platform-library",
+              "entryPoint": "D3D11On12CreateDevice",
+              "library": "d3d11.dll",
+              "managedName": "D3D11On12CreateDevice_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompile",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompile_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompile2",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompile2_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompileFromFile",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompileFromFile_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCompressShaders",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCompressShaders_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateFunctionLinkingGraph",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateFunctionLinkingGraph_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DCreateLinker",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DCreateLinker_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDecompressShaders",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDecompressShaders_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDisassemble",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDisassemble_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DDisassembleRegion",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DDisassembleRegion_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetBlobPart",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetBlobPart_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetDebugInfo",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetDebugInfo_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetInputAndOutputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetInputAndOutputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetInputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetInputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetOutputSignatureBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetOutputSignatureBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DGetTraceInstructionOffsets",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DGetTraceInstructionOffsets_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DLoadModule",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DLoadModule_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DPreprocess",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DPreprocess_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReadFileToBlob",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReadFileToBlob_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReflect",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReflect_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DReflectLibrary",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DReflectLibrary_",
+              "targetPath": ""
+            },
+            {
+              "confidence": "Medium",
+              "consumerPath": "SharpDX.D3DCompiler.dll",
+              "directManagedCallCount": 0,
+              "directManagedCallObserved": false,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "D3DSetBlobPart",
+              "library": "d3dcompiler_47.dll",
+              "managedName": "D3DSetBlobPart_",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 8,
+            "observed": 122,
+            "required": 5
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 130,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 5,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 8,
+            "observed": 122,
+            "optional": 0,
+            "required": 5,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 135
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 2,
+          "destinationsUndetermined": false,
+          "hostCount": 2,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "VeryHigh",
+              "host": "puni.sh",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-config"
+              ]
+            }
+          ],
+          "literalCount": 2,
+          "networkCapabilityObserved": false,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {
+            "managedCallSites": 39925
+          },
+          "truncated": true
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/oleg-st/ZstdSharp.git"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "puni.sh",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "unrecognised public host",
+            "url": "https://puni.sh/api/plugins/icon/197"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+        "internalName": "MappingTheRealm",
+        "manifestVersion": "2.0.0.7",
+        "observationId": 154732,
+        "observationKey": "manifest-fe6ac4d9b8b368a646a864ebc40d",
+        "repositoryUrl": "https://github.com/PunishXIV/MappingTheRealm",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 95695
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 0,
+        "bundledManagedAssemblyCount": 8,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 13,
+        "uncompressedBytes": 11047646
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-f6f14b8562de0d1a",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-95695",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-bc371c02680fefcacecd",
+        "variantId": 95695,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:10:25Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "80aaf05379156a22755be0500922730d2e1c93ac52a70baae4818e24778b0fe6",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/PunishXIV/MappingTheRealm"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/PunishXIV/MappingTheRealm",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 9,
+    "scanned_at_utc": "2027-01-01T09:10:25Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_id": 3,
+    "source_repository": "https://github.com/PunishXIV/MappingTheRealm",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 95695
+  },
+  "schema": "omega.security-evidence.variant.v2",
+  "source": {
+    "content_sha256": "511538d06958702d39cbbd26109786166b541b5c520c1a8016ff0a210718ba14",
+    "curated_id": "puni-main",
+    "description": "Primary Puni.sh community plugin repository.",
+    "discovered_by": "curated-sources.json",
+    "enabled_by_default": 1,
+    "etag": "",
+    "highest_api": 15,
+    "integrate_with_dalamud": 0,
+    "is_official": 0,
+    "kind": "aggregator",
+    "last_checked_utc": "2026-12-31T10:15:06Z",
+    "last_error": "",
+    "last_modified": "",
+    "last_success_utc": "2026-12-31T10:15:06Z",
+    "name": "Puni.sh",
+    "plugin_count": 15,
+    "provider": "Puni.sh",
+    "source_id": 3,
+    "source_repo_url": "",
+    "url": "https://love.puni.sh/ment.json"
+  },
+  "sourceId": 3,
+  "variant": {
+    "active": 1,
+    "applicable_version": "any",
+    "assembly_version": "2.0.0.7",
+    "author": "kawaii, Knightmore, Taurenkey, NightmareXIV",
+    "authors_json": [
+      "kawaii",
+      "Knightmore",
+      "Taurenkey",
+      "NightmareXIV"
+    ],
+    "category_tags_json": [],
+    "changelog": "### Navigation and movement\r\n- Fix zone exits that could not be reached on foot or by flying.\r\n- Fix walking routes blocked by parts that never stop moving.\r\n- Fix gates that were treated as closed although they are open.\r\n- Improve ground pathing on narrow walkways.\r\n- Improve landing near NPCs at edges and on slopes.\r\n- Improve approaches to objects placed above the ground.\r\n- Improve underwater gate navigation.\r\n\r\n### Travel and route planning\r\n- Wait for the ground mesh before walking to an exit after a teleport.\r\n- Fix unnecessary double aethernet rides.\r\n- Improve aetheryte selection for destinations at different heights.\r\n- Skip unusable warp NPCs and warps of inactive seasonal events.\r\n- Fix quest entrances, prompts and menus in all client languages.\r\n- Support clients without English game data.\r\n\r\n### Mesh generation and performance\r\n- Store and reuse multiple states of a zone instead of rebuilding them.\r\n- Keep finished walking data when leaving a zone during a rebuild.\r\n- Check for changed collision when a route starts.\r\n\r\n### IPC and diagnostics\r\n- Add optional MinimumTeleportDistance to the movement options.\r\n- Allow path queries from other plugins to plan through closed gates.\r\n- Add playback of recorded routes.\r\n- Record in reports when manual movement stopped a route.\r\n\r\n### UI and commands\r\n- Fix profiles not being applied to the current character.\r\n- Translate the remaining interface texts for all supported languages.",
+    "dalamud_api_level": 15,
+    "description": "MappingTheRealm (MTR) is a Dalamud plugin for Final Fantasy XIV, made by Knightmore for Puni.sh. It plans routes and moves your character along them, handling walking and flying within a zone as well as travel between territories, housing wards and worlds.",
+    "dip17_channel": "",
+    "download_count": 56691,
+    "download_link_install": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+    "download_link_testing": "",
+    "download_link_update": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/update/latest.zip",
+    "first_seen_utc": "2026-12-31T10:15:06Z",
+    "icon_url": "https://puni.sh/api/plugins/icon/197",
+    "image_urls_json": [],
+    "is_hide": 0,
+    "is_testing_exclusive": 0,
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "last_update": 1798683015,
+    "minimum_dalamud_version": null,
+    "name": "MappingTheRealm",
+    "plugin_id": 1690,
+    "punchline": "From here to there, by land, sea, sky, or aetheryte.",
+    "raw_manifest_json": {
+      "ApplicableVersion": "any",
+      "AssemblyVersion": "2.0.0.7",
+      "Author": "kawaii, Knightmore, Taurenkey, NightmareXIV",
+      "Changelog": "### Navigation and movement\r\n- Fix zone exits that could not be reached on foot or by flying.\r\n- Fix walking routes blocked by parts that never stop moving.\r\n- Fix gates that were treated as closed although they are open.\r\n- Improve ground pathing on narrow walkways.\r\n- Improve landing near NPCs at edges and on slopes.\r\n- Improve approaches to objects placed above the ground.\r\n- Improve underwater gate navigation.\r\n\r\n### Travel and route planning\r\n- Wait for the ground mesh before walking to an exit after a teleport.\r\n- Fix unnecessary double aethernet rides.\r\n- Improve aetheryte selection for destinations at different heights.\r\n- Skip unusable warp NPCs and warps of inactive seasonal events.\r\n- Fix quest entrances, prompts and menus in all client languages.\r\n- Support clients without English game data.\r\n\r\n### Mesh generation and performance\r\n- Store and reuse multiple states of a zone instead of rebuilding them.\r\n- Keep finished walking data when leaving a zone during a rebuild.\r\n- Check for changed collision when a route starts.\r\n\r\n### IPC and diagnostics\r\n- Add optional MinimumTeleportDistance to the movement options.\r\n- Allow path queries from other plugins to plan through closed gates.\r\n- Add playback of recorded routes.\r\n- Record in reports when manual movement stopped a route.\r\n\r\n### UI and commands\r\n- Fix profiles not being applied to the current character.\r\n- Translate the remaining interface texts for all supported languages.",
+      "DalamudApiLevel": "15",
+      "Description": "MappingTheRealm (MTR) is a Dalamud plugin for Final Fantasy XIV, made by Knightmore for Puni.sh. It plans routes and moves your character along them, handling walking and flying within a zone as well as travel between territories, housing wards and worlds.",
+      "DownloadCount": 56691,
+      "DownloadLinkInstall": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/install/latest.zip",
+      "DownloadLinkUpdate": "https://puni.sh/api/plugins/download/197/MappingTheRealm/versions/2.0.0.7/update/latest.zip",
+      "IconUrl": "https://puni.sh/api/plugins/icon/197",
+      "InternalName": "MappingTheRealm",
+      "LastUpdate": 1798683015,
+      "Name": "MappingTheRealm",
+      "Punchline": "From here to there, by land, sea, sky, or aetheryte.",
+      "RepoUrl": "https://github.com/PunishXIV/MappingTheRealm",
+      "Tags": [
+        "navmesh",
+        "vnav",
+        "smartnav"
+      ]
+    },
+    "repo_url": "https://github.com/PunishXIV/MappingTheRealm",
+    "source_entry_key": "mappingtherealm|2.0.0.7|15|0|14",
+    "source_id": 3,
+    "tags_json": [
+      "navmesh",
+      "vnav",
+      "smartnav"
+    ],
+    "testing_assembly_version": null,
+    "testing_dalamud_api_level": null,
+    "variant_id": 95695
+  },
+  "variantId": 95695
+}

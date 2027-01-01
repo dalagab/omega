@@ -1,0 +1,170 @@
+[
+  {
+    "category": "compound",
+    "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+    "evidence_json": [],
+    "rule_id": "compound.network-execute",
+    "severity": "high",
+    "title": "Network plus process execution"
+  },
+  {
+    "category": "memory",
+    "description": "References APIs used to open another process or read/write its memory.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: ReadProcessMemory",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.TryRead+0x20: call PlotWatch.Diagnostics.HousingNativeProbe.ReadProcessMemory -> kernel32.dll!ReadProcessMemory: ReadProcessMemory",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.TryReadBytes+0x20: call PlotWatch.Diagnostics.HousingNativeProbe.ReadProcessMemory -> kernel32.dll!ReadProcessMemory: ReadProcessMemory",
+      "artifact:PlotWatch.dll: ReadProcessMemory"
+    ],
+    "rule_id": "memory.process",
+    "severity": "high",
+    "title": "Cross-process memory access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [
+      "artifact:PlotWatch.dll: s://github.com/baanderson40/PlotWatch",
+      "artifact:PlotWatch.dll: s://paissadb.zhu.codes/ws",
+      "artifact:PlotWatch.dll: s://paissadb.zhu.codes"
+    ],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: SigScanner",
+      "metadata:PlotWatch.dll: Dalamud.Hooking",
+      "metadata:PlotWatch.dll: HookFromAddress",
+      "il:PlotWatch.dll:PlotWatch.Plugin..ctor+0x3ff: call PlotWatch.Plugin.get_SigScanner: SigScanner",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.Arm+0xa1: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.InspectCurrentBuild+0xae: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+      "artifact:PlotWatch.dll: Dalamud.Hooking",
+      "artifact:PlotWatch.dll: SigScanner"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PlotWatch.dll: https://paissadb.zhu.codes/"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.b213eb3c03a5",
+    "severity": "caution",
+    "title": "Endpoint: paissadb.zhu.codes"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PlotWatch.dll: https://xenoveritas.org/static/ffxiv/timer.html"
+    ],
+    "rule_id": "network.endpoint.unrecognised-host.eccd51f86dcf",
+    "severity": "caution",
+    "title": "Endpoint: xenoveritas.org"
+  },
+  {
+    "category": "network",
+    "description": "References TCP/UDP/socket APIs that can open arbitrary network connections.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: Socket.Connect",
+      "il:PlotWatch.dll:<RunAsync>d__21.MoveNext+0xab: callvirt System.Net.WebSockets.ClientWebSocket.ConnectAsync: Socket.Connect"
+    ],
+    "rule_id": "network.socket",
+    "severity": "caution",
+    "title": "Raw socket access"
+  },
+  {
+    "category": "process",
+    "description": "References APIs that can launch external programs or shell commands.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: System.Diagnostics.Process",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.InspectCurrentBuild+0x0: call System.Diagnostics.Process.GetCurrentProcess: System.Diagnostics.Process",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.InspectCurrentBuild+0x5: callvirt System.Diagnostics.Process.get_MainModule: System.Diagnostics.Process",
+      "il:PlotWatch.dll:PlotWatch.Diagnostics.HousingNativeProbe.InspectCurrentBuild+0x11: call System.Diagnostics.ProcessModule.get_FileName: System.Diagnostics.Process",
+      "artifact:PlotWatch.dll: System.Diagnostics.Process"
+    ],
+    "rule_id": "process.launch",
+    "severity": "caution",
+    "title": "Process execution"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: FileStream",
+      "metadata:PlotWatch.dll: Directory.CreateDirectory",
+      "metadata:PlotWatch.dll: File.Move",
+      "metadata:PlotWatch.dll: File.Delete",
+      "il:PlotWatch.dll:PlotWatch.Data.BidFileStore.Write+0x2c: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:PlotWatch.dll:PlotWatch.Data.BidFileStore.Write+0x59: newobj System.IO.FileStream..ctor: FileStream",
+      "il:PlotWatch.dll:PlotWatch.Data.BidFileStore.Write+0x6d: callvirt System.IO.FileStream.Flush: FileStream",
+      "il:PlotWatch.dll:PlotWatch.Data.BidFileStore.Write+0xaa: call System.IO.File.Move: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PlotWatch.dll: https://github.com/baanderson40/PlotWatch"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.a9ef05c682b1",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PlotWatch.json: https://raw.githubusercontent.com/baanderson40/PlotWatch/main/images/icon.png"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.b1a1509b3b65",
+    "severity": "informational",
+    "title": "Endpoint: raw.githubusercontent.com"
+  },
+  {
+    "category": "network-endpoint",
+    "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+    "evidence_json": [
+      "artifact:PlotWatch.json: https://github.com/baanderson40/PlotWatch"
+    ],
+    "rule_id": "network.endpoint.recognised-platform.f6a8e1bf24d8",
+    "severity": "informational",
+    "title": "Endpoint: github.com"
+  },
+  {
+    "category": "network",
+    "description": "References HTTP/network client APIs.",
+    "evidence_json": [
+      "metadata:PlotWatch.dll: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:PlotWatch.Paissa.PaissaApiClient..ctor+0x68: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:PlotWatch.Paissa.PaissaApiClient..ctor+0x76: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:PlotWatch.Paissa.PaissaApiClient..ctor+0x7d: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:PlotWatch.Paissa.PaissaApiClient..ctor+0x8b: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:PlotWatch.Paissa.PaissaApiClient..ctor+0x9b: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+      "il:PlotWatch.dll:<GetAsync>d__20`1.MoveNext+0x1e6: callvirt System.Net.Http.HttpClient.GetAsync: System.Net.Http.HttpClient"
+    ],
+    "rule_id": "network.http",
+    "severity": "informational",
+    "title": "Network access"
+  }
+]

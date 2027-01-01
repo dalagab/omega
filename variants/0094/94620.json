@@ -1,0 +1,3222 @@
+{
+  "analysis": {
+    "analysisId": "5a732fbb65c124e5d65f19a56785a6280a980416d753726411204bdbb771b7ef",
+    "artifactSha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+    "path": "artifacts/6c/6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354/analyses/5a732fbb65c124e5d65f19a56785a6280a980416d753726411204bdbb771b7ef",
+    "recordCount": 13871
+  },
+  "current": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+    "artifact_url": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+    "assembly_version": "2.4.0.0",
+    "automation_capabilities_json": [
+      {
+        "automationLevel": "full-gameplay-automation",
+        "capabilityId": "input.keyboard.inject",
+        "confidence": "very-high",
+        "evidence": [
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x121: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event",
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x145: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event"
+        ],
+        "indirect": false,
+        "label": "Keyboard input injection",
+        "reachable": true,
+        "reason": "Calls a native keyboard/input injection API."
+      }
+    ],
+    "automation_level": "full-gameplay-automation",
+    "capabilities_json": [
+      "Bundled executable",
+      "Download/execute potential",
+      "Endpoint: api.github.com",
+      "Endpoint: github.com",
+      "Endpoint: marobotic.dev",
+      "Endpoint: openfontlicense.org",
+      "Endpoint: raw.githubusercontent.com",
+      "Endpoint: schemas.microsoft.com",
+      "Endpoint: www.reddit.com",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Hard-coded external file access",
+      "Keyboard input injection",
+      "Native/PInvoke",
+      "Network access",
+      "Process execution",
+      "Registry access"
+    ],
+    "caution_count": 11,
+    "critical_count": 0,
+    "error": "",
+    "findings_json": [
+      {
+        "category": "compound",
+        "description": "The artifact references both network access and process/shell execution. This combination can download and execute external content; manual review is recommended.",
+        "evidence": [],
+        "ruleId": "compound.network-execute",
+        "severity": "high",
+        "title": "Network plus process execution"
+      },
+      {
+        "category": "automation",
+        "description": "Static analysis found capability evidence for keyboard input injection. This does not prove that the behavior executes during normal use. A call path from a plugin lifecycle/callback root was found.",
+        "evidence": [
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x121: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event",
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling.Set+0x145: call TrueFPS.LosslessScaling.keybd_event -> user32.dll!keybd_event"
+        ],
+        "ruleId": "automation.input.keyboard.inject",
+        "severity": "high",
+        "title": "Keyboard input injection"
+      },
+      {
+        "category": "system",
+        "description": "References Windows Registry APIs.",
+        "evidence": [
+          "metadata:TrueFPS.dll: Microsoft.Win32.Registry",
+          "metadata:TrueFPS.dll: RegistryKey",
+          "il:TrueFPS.dll:UpscaleBuddy.Ngx.NgxDevice.DriverFolder+0x1b: call Microsoft.Win32.Registry.GetValue: Microsoft.Win32.Registry",
+          "il:TrueFPS.dll:TrueFPS.LinuxLayers.IsWine+0xa: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry",
+          "il:TrueFPS.dll:TrueFPS.LinuxLayers.IsWine+0xa: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: RegistryKey",
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x10: call Microsoft.Win32.RegistryKey.OpenBaseKey: Microsoft.Win32.Registry",
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x10: call Microsoft.Win32.RegistryKey.OpenBaseKey: RegistryKey",
+          "il:TrueFPS.dll:TrueFPS.LosslessScaling..ctor+0x1c: callvirt Microsoft.Win32.RegistryKey.OpenSubKey: Microsoft.Win32.Registry"
+        ],
+        "ruleId": "registry.access",
+        "severity": "caution",
+        "title": "Windows Registry access"
+      },
+      {
+        "category": "process",
+        "description": "References APIs that can launch external programs or shell commands.",
+        "evidence": [
+          "metadata:TrueFpsHelper.exe: System.Diagnostics.Process",
+          "metadata:TrueFpsHelper.exe: ProcessStartInfo",
+          "metadata:TrueFpsHelper.exe: ShellExecute",
+          "metadata:TrueFpsHelper.exe: Process.Start",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x15f: call System.Diagnostics.Process.GetProcessesByName: System.Diagnostics.Process",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x176: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x1b6: call System.Diagnostics.Process.GetProcessesByName: System.Diagnostics.Process",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x1cd: callvirt System.Diagnostics.Process.get_Id: System.Diagnostics.Process"
+        ],
+        "ruleId": "process.launch",
+        "severity": "caution",
+        "title": "Process execution"
+      },
+      {
+        "category": "package",
+        "description": "The plugin package contains one or more executable files.",
+        "evidence": [
+          "TrueFpsHelper.exe"
+        ],
+        "ruleId": "package.executable",
+        "severity": "caution",
+        "title": "Bundled executable"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://openfontlicense.org/https://openfontlicense.org/Reddit"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.c9eddce4e592",
+        "severity": "caution",
+        "title": "Endpoint: openfontlicense.org"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://www.reddit.com/https://www.s-ings.com/This"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.922f99a6c4e3",
+        "severity": "caution",
+        "title": "Endpoint: www.reddit.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://openfontlicense.org/https:/openfontlicense.org/<redacted>"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.44e604b18969",
+        "severity": "caution",
+        "title": "Endpoint: openfontlicense.org"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal public endpoint is not in Omega's recognised platform list. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://marobotic.dev/truefps/libs/"
+        ],
+        "ruleId": "network.endpoint.unrecognised-host.2f45c4b0ece1",
+        "severity": "caution",
+        "title": "Endpoint: marobotic.dev"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Literal endpoint uses unencrypted HTTP. Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFpsHelper.exe: http://schemas.microsoft.com/windows/2004/02/mit/task"
+        ],
+        "ruleId": "network.endpoint.insecure-http.635d0231a278",
+        "severity": "caution",
+        "title": "Endpoint: schemas.microsoft.com"
+      },
+      {
+        "category": "native",
+        "description": "References P/Invoke or dynamic native library loading.",
+        "evidence": [
+          "metadata:TrueFpsHelper.exe: DllImportAttribute",
+          "metadata:TrueFPS.dll: System.Runtime.InteropServices.DllImport",
+          "metadata:TrueFPS.dll: NativeLibrary.Load",
+          "metadata:TrueFPS.dll: DllImportAttribute",
+          "il:TrueFPS.dll:UpscaleBuddy.Xess.XessBackend..ctor+0x11: call UpscaleBuddy.Xess.XessBackend.LoadLibrary: LoadLibrary",
+          "il:TrueFPS.dll:UpscaleBuddy.Xess.XessBackend.LoadLibrary+0x19: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+          "il:TrueFPS.dll:UpscaleBuddy.Ngx.NgxDevice..ctor+0x31: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load",
+          "il:TrueFPS.dll:UpscaleBuddy.Ffx.FfxApi.Load+0xb: call System.Runtime.InteropServices.NativeLibrary.Load: NativeLibrary.Load"
+        ],
+        "ruleId": "native.pinvoke",
+        "severity": "caution",
+        "title": "Unmanaged/native API access"
+      },
+      {
+        "category": "game-memory",
+        "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+        "evidence": [
+          "metadata:TrueFPS.dll: SigScanner",
+          "metadata:TrueFPS.dll: Dalamud.Hooking",
+          "metadata:TrueFPS.dll: HookFromAddress",
+          "il:TrueFPS.dll:UpscaleBuddy.Game.ClipboardGuard..ctor+0x25: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+          "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x15e: call UpscaleBuddy.Service.get_SigScanner: SigScanner",
+          "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x168: callvirt Dalamud.Plugin.Services.ISigScanner.ScanText: SigScanner",
+          "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x18d: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+          "il:TrueFPS.dll:UpscaleBuddy.Game.DlssPath..ctor+0x19d: call UpscaleBuddy.Service.get_SigScanner: SigScanner"
+        ],
+        "ruleId": "game.hooking",
+        "severity": "caution",
+        "title": "Game memory/signature hooking"
+      },
+      {
+        "category": "filesystem",
+        "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+        "evidence": [
+          "artifact:TrueFpsHelper.exe: p://schemas.microsoft.com/windows/2004/02/mit/task",
+          "artifact:TrueFPS.dll: Z:\\proc\\1",
+          "artifact:TrueFPS.dll: Z:\\proc",
+          "artifact:TrueFPS.dll: m://store/993090",
+          "artifact:TrueFPS.dll: s://marobotic.dev/truefps/libs/",
+          "artifact:TrueFPS.dll: s://api.github.com/repos/NVIDIA/DLSS/releases/latest",
+          "artifact:TrueFPS.dll: s://raw.githubusercontent.com/NVIDIA/DLSS/v",
+          "artifact:TrueFPS.dll: s://github.com/reddit/redditsans)Reddit SansBold1.014;NONE;RedditSans-BoldReddit Sans BoldVersion 1.014; ttfautohint (v1.8.4.7-5d5b)RedditSans-BoldRedditStephen Hutchingshttps://www.reddit.com/https://www.s-ings.com/This Font Software is licensed under the SIL Op"
+        ],
+        "ruleId": "filesystem.external-path",
+        "severity": "caution",
+        "title": "Hard-coded external file path"
+      },
+      {
+        "category": "network",
+        "description": "References HTTP/network client APIs.",
+        "evidence": [
+          "metadata:TrueFPS.dll: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x17: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x22: callvirt System.Net.Http.HttpClient.set_Timeout: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:TrueFPS.Libraries..ctor+0x9e: callvirt System.Net.Http.HttpClient.get_DefaultRequestHeaders: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:<<Check>b__26_0>d.MoveNext+0x1c: callvirt System.Net.Http.HttpClient.GetStringAsync: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:<Receive>d__30.MoveNext+0x124: callvirt System.Net.Http.HttpClient.SendAsync: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:<<Install>b__0>d.MoveNext+0xd3: callvirt System.Net.Http.HttpClient.GetStreamAsync: System.Net.Http.HttpClient",
+          "il:TrueFPS.dll:<<Run>b__0>d.MoveNext+0x15: newobj System.Net.Http.HttpClient..ctor: System.Net.Http.HttpClient"
+        ],
+        "ruleId": "network.http",
+        "severity": "informational",
+        "title": "Network access"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://raw.githubusercontent.com/NVIDIA/DLSS/v"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.e964d02c43f2",
+        "severity": "informational",
+        "title": "Endpoint: raw.githubusercontent.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "VeryHigh",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-config; evidence confidence: VeryHigh. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-config",
+        "evidence": [
+          "artifact:TrueFPS.json: https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS-icon.png"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.ccab5df8fe4b",
+        "severity": "informational",
+        "title": "Endpoint: raw.githubusercontent.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://api.github.com/repos/NVIDIA/DLSS/releases/latest"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.88386aaf485a",
+        "severity": "informational",
+        "title": "Endpoint: api.github.com"
+      },
+      {
+        "category": "network-endpoint",
+        "confidence": "Low",
+        "description": "Recognised public service: GitHub (source hosting). Origin: artifact-binary-string; evidence confidence: Low. This is a static literal, not proof of a runtime connection or payload.",
+        "endpointOrigin": "artifact-binary-string",
+        "evidence": [
+          "artifact:TrueFPS.dll: https://github.com/reddit/redditsans)Reddit"
+        ],
+        "ruleId": "network.endpoint.recognised-platform.3bde677a6327",
+        "severity": "informational",
+        "title": "Endpoint: github.com"
+      },
+      {
+        "category": "filesystem",
+        "description": "References APIs commonly used to create, modify, move, or delete files.",
+        "evidence": [
+          "metadata:TrueFpsHelper.exe: FileStream",
+          "metadata:TrueFpsHelper.exe: Directory.CreateDirectory",
+          "metadata:TrueFpsHelper.exe: WriteAllText",
+          "metadata:TrueFpsHelper.exe: File.Delete",
+          "metadata:TrueFpsHelper.exe: Directory.Delete",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x26: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Run+0x39c: call System.IO.File.WriteAllText: WriteAllText",
+          "il:TrueFpsHelper.exe:TrueFpsHelper.Install+0xc: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory"
+        ],
+        "ruleId": "filesystem.write",
+        "severity": "informational",
+        "title": "Filesystem write access"
+      }
+    ],
+    "high_count": 2,
+    "highest_severity": "high",
+    "informational_count": 6,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 483469,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "2.4.1.0",
+        "artifactBytes": 483469,
+        "artifactSha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+        "catalogAssemblyVersion": "2.4.0.0",
+        "manifestInternalName": "TrueFPS",
+        "manifestPath": "TrueFPS.json",
+        "manifestRepositoryUrl": "",
+        "resolvedArtifactUrl": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": false
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "full-gameplay-automation",
+            "capabilityId": "input.keyboard.inject",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Keyboard input injection",
+            "reachable": true
+          }
+        ],
+        "level": "full-gameplay-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "artifact.bundled-executable",
+            "label": "Bundled executable",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "behavior.download-execute",
+            "label": "Download/execute potential",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "input",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "input.keyboard.inject",
+            "label": "Keyboard input injection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "system",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "registry.access",
+            "label": "Windows Registry access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "api.github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "api.github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 14,
+          "observedConcreteDestinationCount": 7,
+          "observedDestinationWithoutProfileCount": 7,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 14,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Bundled executable",
+        "Download/execute potential",
+        "Endpoint: api.github.com",
+        "Endpoint: github.com",
+        "Endpoint: marobotic.dev",
+        "Endpoint: openfontlicense.org",
+        "Endpoint: raw.githubusercontent.com",
+        "Endpoint: schemas.microsoft.com",
+        "Endpoint: www.reddit.com",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Hard-coded external file access",
+        "Keyboard input injection",
+        "Native/PInvoke",
+        "Network access",
+        "Process execution",
+        "Registry access"
+      ],
+      "capabilityIds": [
+        "artifact.bundled-executable",
+        "behavior.download-execute",
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.memory.read",
+        "input.keyboard.inject",
+        "native.interop",
+        "network.http",
+        "network.outbound",
+        "process.execute",
+        "process.inspect",
+        "registry.access"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 11,
+        "critical": 0,
+        "high": 2,
+        "informational": 6
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 38,
+          "exactVersionObservedCount": 32,
+          "families": {
+            "managed-assembly": 32,
+            "native": 6
+          },
+          "fingerprint": "9c3e0a8bfaab6f16237a9255c61b78d57f96f2681b07b0b3ff53ca027f7903db",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 1,
+            "platformLibrary": 13
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "CloseTrace",
+              "library": "advapi32.dll",
+              "managedName": "CloseTrace",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 4,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "ControlTraceW",
+              "library": "advapi32.dll",
+              "managedName": "ControlTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "EnableTraceEx2",
+              "library": "advapi32.dll",
+              "managedName": "EnableTraceEx2",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "OpenTraceW",
+              "library": "advapi32.dll",
+              "managedName": "OpenTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "ProcessTrace",
+              "library": "advapi32.dll",
+              "managedName": "ProcessTrace",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "StartTraceW",
+              "library": "advapi32.dll",
+              "managedName": "StartTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 2,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTCloseAdapter",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTCloseAdapter",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTGetScanLine",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTGetScanLine",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTOpenAdapterFromGdiDisplayName",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTOpenAdapterFromGdiDisplayName",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "GetModuleHandleW",
+              "library": "kernel32.dll",
+              "managedName": "GetModuleHandleW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "QueryPerformanceFrequency",
+              "library": "kernel32.dll",
+              "managedName": "QueryPerformanceFrequency",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "nvapi_QueryInterface",
+              "library": "nvapi64.dll",
+              "managedName": "NvQuery",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "EnumDisplaySettingsW",
+              "library": "user32.dll",
+              "managedName": "EnumDisplaySettingsW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 2,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "keybd_event",
+              "library": "user32.dll",
+              "managedName": "keybd_event",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 2,
+            "observed": 36
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 38,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 2,
+            "observed": 36,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 38
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 9,
+          "destinationsUndetermined": false,
+          "hostCount": 7,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "api.github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 2,
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 2,
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 9,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "api.github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://api.github.com/repos/NVIDIA/DLSS/releases/latest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/reddit/redditsans)Reddit"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "marobotic.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://marobotic.dev/truefps/libs/"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "openfontlicense.org",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://openfontlicense.org/https://openfontlicense.org/Reddit"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "openfontlicense.org",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://openfontlicense.org/https:/openfontlicense.org/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS-icon.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/NVIDIA/DLSS/v"
+          },
+          {
+            "classification": "insecure-http",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "schemas.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unencrypted web traffic",
+            "url": "http://schemas.microsoft.com/windows/2004/02/mit/task"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "www.reddit.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://www.reddit.com/https://www.s-ings.com/This"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+        "internalName": "TrueFPS",
+        "manifestVersion": "2.4.0.0",
+        "observationId": 152942,
+        "observationKey": "manifest-087e94ab116bf0312502fec6d73d",
+        "repositoryUrl": "https://github.com/Marobotic/PfPresets",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 94620
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 1,
+        "bundledManagedAssemblyCount": 2,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 10,
+        "uncompressedBytes": 1243273
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-b56a087ff7afa2a7",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-94620",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-3c0387de14793c6f0fd0",
+        "variantId": 94620,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:11:36Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/Marobotic/PfPresets"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/Marobotic/PfPresets",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 11,
+    "scanned_at_utc": "2027-01-01T09:11:36Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_repository": "https://github.com/Marobotic/PfPresets",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 94620
+  },
+  "derived": {
+    "dependencyDrift": [],
+    "scanLineage": {
+      "artifact_changed": 0,
+      "assembly_version_changed": 0,
+      "change_basis": "baseline",
+      "current_artifact_sha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+      "current_assembly_version": "2.4.0.0",
+      "current_scan_id": 11,
+      "current_scanner_version": "2.15.0",
+      "current_source_commit": "",
+      "detected_at_utc": "2027-01-01T09:11:37Z",
+      "previous_artifact_sha256": "",
+      "previous_assembly_version": "",
+      "previous_scan_id": null,
+      "previous_scanner_version": "",
+      "previous_source_commit": "",
+      "scanner_changed": 0,
+      "source_changed": 0,
+      "variant_id": 94620
+    },
+    "sourceArtifactComparison": {
+      "artifact_dependency_count": 37,
+      "artifact_only_count": 37,
+      "artifact_only_json": [
+        {
+          "componentKey": "assembly:dalamud",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "15.0.5.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:dalamud.bindings.imgui",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Dalamud.Bindings.ImGui",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "1.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:ffxivclientstructs",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "FFXIVClientStructs",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.58.1.9653"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:lumina.excel",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Lumina.Excel",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "7.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.win32.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Win32.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:microsoft.win32.registry",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Microsoft.Win32.Registry",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:mscorlib",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "mscorlib",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:newtonsoft.json",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "Newtonsoft.Json",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "13.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "4.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.concurrent",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.Concurrent",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.collections.nongeneric",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Collections.NonGeneric",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.componentmodel.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.ComponentModel.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.fileversioninfo",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.FileVersionInfo",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.diagnostics.process",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Diagnostics.Process",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.io.compression.brotli",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.IO.Compression.Brotli",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.linq",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Linq",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.memory",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Memory",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.http",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Http",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.net.primitives",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Net.Primitives",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.numerics.vectors",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Numerics.Vectors",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.runtime.interopservices",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Runtime.InteropServices",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.security.cryptography",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Security.Cryptography",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.threading.thread",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Threading.Thread",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:system.xml.xdocument",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "System.Xml.XDocument",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.0.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:terrafx.interop.windows",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly-reference"
+          ],
+          "name": "TerraFX.Interop.Windows",
+          "requirements": [
+            "observed"
+          ],
+          "versions": [
+            "10.0.26100.5"
+          ]
+        },
+        {
+          "componentKey": "assembly:truefps",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-assembly"
+          ],
+          "name": "TrueFPS",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "2.4.1.0"
+          ]
+        },
+        {
+          "componentKey": "assembly:truefpshelper",
+          "componentKind": "assembly",
+          "kinds": [
+            "managed-executable"
+          ],
+          "name": "TrueFpsHelper",
+          "requirements": [
+            "bundled"
+          ],
+          "versions": [
+            "1.3.1.0"
+          ]
+        },
+        {
+          "componentKey": "native:advapi32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "advapi32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:gdi32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "gdi32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:kernel32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "kernel32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:nvapi64",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "nvapi64.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        },
+        {
+          "componentKey": "native:user32",
+          "componentKind": "native",
+          "kinds": [
+            "native-import"
+          ],
+          "name": "user32.dll",
+          "requirements": [
+            "observed"
+          ],
+          "versions": []
+        }
+      ],
+      "artifact_project_sha256": "",
+      "compared_at_utc": "2027-01-01T09:11:37Z",
+      "comparison_id": 7,
+      "comparison_status": "source-unavailable",
+      "matched_component_count": 0,
+      "requirement_mismatch_count": 0,
+      "requirement_mismatches_json": [],
+      "scan_id": 11,
+      "source_available": 0,
+      "source_dependency_count": 0,
+      "source_only_count": 0,
+      "source_only_json": [],
+      "source_project_sha256": "",
+      "variant_id": 94620,
+      "version_mismatch_count": 0,
+      "version_mismatches_json": []
+    }
+  },
+  "derivedEvidence": {
+    "advisoryMatches": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0094/94620/advisory-matches.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyIssues": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0094/94620/dependency-issues.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    },
+    "dependencyResolutions": {
+      "files": [
+        {
+          "bytes": 36330,
+          "encoding": "json",
+          "path": "derived/variants/0094/94620/dependency-resolutions.json",
+          "recordDigest": "f56c9eb88cf4d9caa7e4bbf5f084ab66a405cf3a36132f32219bb51835435ee3",
+          "records": 38,
+          "sha256": "1d997ea48b8c1f86c5b0d9b478076367fed7ef442052604ad906c682d51d88c3"
+        }
+      ],
+      "recordDigest": "f56c9eb88cf4d9caa7e4bbf5f084ab66a405cf3a36132f32219bb51835435ee3",
+      "records": 38
+    },
+    "sourceAnalysisCache": {
+      "files": [
+        {
+          "bytes": 3,
+          "encoding": "json",
+          "path": "derived/variants/0094/94620/source-analysis-cache.json",
+          "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "records": 0,
+          "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+        }
+      ],
+      "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "records": 0
+    }
+  },
+  "formatVersion": 2,
+  "lifecycle": {
+    "catalogRevision": "",
+    "identityFingerprint": "580a44ac1ce47cdbeef9153b9fc06aec21f975842c1ee069e96f0f60873f259a",
+    "schema": "omega.security-evidence.variant-lifecycle.v1",
+    "state": "active"
+  },
+  "observations": {
+    "collections": {
+      "artifactIdentity": {
+        "backingDataset": "artifactIdentity",
+        "collectionSchema": "omega.sigmascope.observation.artifact-identity.v1",
+        "completeness": "retained",
+        "recordDigest": "2ee2c1bf230d990fffa6467af318277a42cbfbbfc760f19b4018d73c99ceb832",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "binaryClassifications": {
+        "backingDataset": "binaryClassifications",
+        "collectionSchema": "omega.sigmascope.observation.binary-classifications.v1",
+        "completeness": "retained",
+        "recordDigest": "d3171d87b327109e436385a8071fefefa509dc19af3f72e492ae4ff18199b460",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "dependencies": {
+        "backingDataset": "dependencies",
+        "collectionSchema": "omega.sigmascope.observation.dependencies.v1",
+        "completeness": "retained",
+        "recordDigest": "c16af88ce8785cb5cc6c28678d0d8bdf037a1b0bfc07ec7eb817d6abd8b56c3b",
+        "records": 38,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "developerProfile": {
+        "backingDataset": "compact-report",
+        "collectionSchema": "omega.sigmascope.input.developer-profile.v1",
+        "completeness": "retained-summary",
+        "recordDigest": "a2662eabea248e62f1e60f536f005467592a1336d237fcf21b36074f72b904ca",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "developer-claim",
+        "srlEligible": true
+      },
+      "ipcIntegrations": {
+        "backingDataset": "ipc",
+        "collectionSchema": "omega.sigmascope.observation.ipc.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedAssemblies": {
+        "backingDataset": "assemblies",
+        "collectionSchema": "omega.sigmascope.observation.managed-assemblies.v1",
+        "completeness": "retained",
+        "recordDigest": "bd24c6ad6887e6f6647afd6fecf204c82940ac74ad37b0c80ebfd4d7b651632f",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedCallSites": {
+        "backingDataset": "calls",
+        "collectionSchema": "omega.sigmascope.observation.managed-calls.v1",
+        "completeness": "retained",
+        "recordDigest": "0ab0f39121b8d06cbde169fa81fd1935df6ee42c8d1c0572827179b16c565b0c",
+        "records": 8121,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedReachability": {
+        "backingDataset": "reachability",
+        "collectionSchema": "omega.sigmascope.observation.managed-reachability.v1",
+        "completeness": "retained",
+        "recordDigest": "e23ac04921a7770272b19c4f6a103d8f5d1bc8093e1dd0fe3b4fae4da4575738",
+        "records": 3581,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "managedSymbols": {
+        "backingDataset": "symbols",
+        "collectionSchema": "omega.sigmascope.observation.managed-symbols.v1",
+        "completeness": "retained",
+        "recordDigest": "ced6171285dd48f65e5d6dbb7af45208df00afaed70c6b0e2dd9092fbc3e1148",
+        "records": 1788,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "manifestObservation": {
+        "backingDataset": "manifestObservation",
+        "collectionSchema": "omega.sigmascope.observation.manifest.v1",
+        "completeness": "retained",
+        "recordDigest": "f09437b35ea6a608599ddc72f9b0a6dda8c9e24314a2b972a6b4859e60b9910b",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "namespaceImports": {
+        "backingDataset": "imports",
+        "collectionSchema": "omega.sigmascope.observation.namespace-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "records": 0,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "nativeImports": {
+        "backingDataset": "nativeImports",
+        "collectionSchema": "omega.sigmascope.observation.native-imports.v1",
+        "completeness": "retained",
+        "recordDigest": "ac3cdf71f0a23a4bab8a8fa0d4436f620bba85189173b8a1d28a935d69e27a4e",
+        "records": 14,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "networkEndpoints": {
+        "backingDataset": "networkEndpoints",
+        "collectionSchema": "omega.sigmascope.observation.network-endpoints.v1",
+        "completeness": "retained",
+        "recordDigest": "12c8c0afe40463d8ce7e58ee66c9c25e9a381d22993e593c321300a0c1f03ae1",
+        "records": 9,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "secondarySecurity": {
+        "backingDataset": "secondarySecurity",
+        "collectionSchema": "omega.sigmascope.observation.secondary-security.v1",
+        "completeness": "retained",
+        "recordDigest": "764ecb9e6f61cec1bfdb2e2ed5d8d724ec0b2b992276506cecbbe23a9db611c5",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "hygiene-evidence",
+        "srlEligible": true
+      },
+      "sourceAttribution": {
+        "backingDataset": "sourceAttribution",
+        "collectionSchema": "omega.sigmascope.observation.source-attribution.v1",
+        "completeness": "retained",
+        "recordDigest": "4252219282bee08342084bcb7def2972baa4b4d0df2afd2932c1b4c81c58cdba",
+        "records": 1,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "provenance",
+        "srlEligible": true
+      },
+      "sourceFiles": {
+        "backingDataset": "sourceFiles",
+        "collectionSchema": "omega.sigmascope.observation.source-files.v1",
+        "completeness": "retained",
+        "recordDigest": "d18ab4db481fda70b9fa36a2d05b5ca408315d532078a433f1ec68c4bf0de362",
+        "records": 2,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      },
+      "staticPatternMatches": {
+        "backingDataset": "staticPatternMatches",
+        "collectionSchema": "omega.sigmascope.observation.static-pattern-matches.v1",
+        "completeness": "retained",
+        "recordDigest": "b4d9563cd0e8028c14e5cfc8451b2756e635fa7bbb831dfbd4d21a8ced92f835",
+        "records": 236,
+        "schema": "omega.sigmascope.observation-collection.v1",
+        "semanticClass": "observation",
+        "srlEligible": true
+      }
+    },
+    "contractRevision": "observations-v1-1e78d17eb03ed5c4",
+    "legacyCompatibility": false,
+    "missingCollections": [
+      "sourceBuildEdges",
+      "sourceBuildEnvironment",
+      "sourceBuildInputs",
+      "sourceBuildProjects",
+      "sourceConditions",
+      "sourceDataFlow",
+      "sourceDependencyDeclarations",
+      "sourceFlowEdges",
+      "sourceOperations",
+      "sourceProvenance",
+      "sourceReleaseWorkflows",
+      "sourceTriggers"
+    ],
+    "observationDigest": "obs-828327054f63c03bfe0be2c2380db0ee0b45177af117b22c44ac86803bba761e",
+    "providerRevisions": {
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f"
+    },
+    "schema": "omega.sigmascope.observation-contract.v1"
+  },
+  "plugin": {
+    "active": 1,
+    "canonical_name": "TrueFPS",
+    "first_seen_utc": "2026-12-31T10:15:06Z",
+    "internal_name": "TrueFPS",
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "plugin_id": 1799
+  },
+  "pluginId": 1799,
+  "presentation": {
+    "images": [],
+    "plugin": {
+      "description": "Shows FPS in the server info bar, counting generated frames too: \"FPS: 120+\" with + when frame generation adds frames the game never rendered.\n\nWindows: install the small TrueFPS helper from the window (one admin prompt). It measures presented frames, so NVIDIA Smooth Motion, Lossless Scaling and other frame generation are counted. Without it you see the rendered rate.\nLinux (Wine/Proton): detects lsfg-vk, afmf-linux and NVIDIA Smooth Motion in the game and their multiplier, nothing to install.\n\nUpscaling: FSR 1, FSR 3.1, FSR 4 (AMD RX 9000, also on Linux), Intel XeSS and NVIDIA DLSS (with an update to NVIDIA's newest version), with render scale and sharpness. FSR 4, XeSS and FSR or DLSS frame generation are downloaded from marobotic.dev the first time you pick them (3 to 27 MB). The engine is UpscaleBuddy by SheepGoMeh (MIT).\n\nClick the entry (or /truefps) for the window: shown and rendered FPS, which frame generation is on, NVIDIA Smooth Motion and Lossless Scaling on/off (Windows), lsfg-vk Off/2x/3x/4x or Adaptive (Linux), and the upscaler. /truefps removehelper uninstalls the helper.",
+      "images": [],
+      "nsfw": false,
+      "official": false,
+      "richCard": false,
+      "richnessScore": 2040,
+      "summary": "FPS counter that sees generated frames, plus upscaling: FSR 4, FSR 3.1, XeSS and DLSS.",
+      "webEnriched": true
+    },
+    "projectRepository": "https://github.com/Marobotic/PfPresets",
+    "schema": "omega.evidence.presentation.v1",
+    "website": {
+      "description": "",
+      "homepage": "",
+      "images": [],
+      "links": [
+        {
+          "kind": "source",
+          "label": "Source",
+          "url": "https://github.com/Marobotic/PfPresets"
+        },
+        {
+          "kind": "docs",
+          "label": "Documentation",
+          "url": "https://goatcorp.github.io/"
+        }
+      ],
+      "omegaBannerUrl": "",
+      "readmeExcerpt": "# PF Analysis\n\nKnow who you are playing with, and stop fighting the Party Finder. Upvote or downvote the people\nyou run with, check how far anybody has got before you join them, and put your Ultimate clears\nsomewhere they count for something — then post a recruitment preset in one click and let the\nplugin keep the listing alive while you play. Formerly, and still internally, PF Presets.\n\nThis is a plugin for [Dalamud](https://github.com/goatcorp/Dalamud) (the FFXIV plugin\nframework used with XIVLauncher).\n\n## Features\n\n### Know who you're playing with\n\n- **Upvote and downvote the people you play with.** One click, up or down, after a duty you\n  actually shared. **Everybody's vote on you counts once**: pressing the same arrow again\n  changes nothing, and pressing the other one moves your single vote across rather than adding\n  to it — so a score is a number of people, not a number of button presses. You can change your\n  mind at any time; the last thing you said is what counts. Every vote weighs the same, from\n  anybody. See `docs/ratings.md`.\n- **Progression at a glance, from Tomestone.** Look up how far anybody has got in the current\n  tier — for your party, for a listing you are about to join, or for any character by name and\n  world. Answers are shared, so once anyone has looked a player up everybody sees the same one\n  without spending another lookup.\n- **Broadcast your Ultimate clears.** Clear an Ultimate or a savage tier and it goes up on the\n  Clears feed for everybody to see, with a heart on each. *My clears* keeps every one of yours in\n  one place. Profile cards also show what a player has killed — every Ultimate, the current\n  savage tier, and the expansion's Extremes and Unreals, with the best parse on each. A clear\n  counts whether it was logged or not, so people who never upload logs don't read as having\n  cleared nothing. Broadcasting is a setting; turning it off takes your existing posts down too.\n- **See a listing before you join it.** The panel beside a party finder listing shows who is\n  already in that party, with their progression. One person in the party running the plugin is\n  enough to fill it in for everybody looking at the listing, and it comes down when the listing\n  does. Turn it off under Settings → PF Radar.\n\nThe community half — ratings, progression, clears, the feed — is only in the third-party repo\nbuild. The official-repo build is compiled without any of it (see `docs/ratings.md`).\n\n### Automation\n\n- **Apply a party finder preset with a single click.** Save any number of recruitment setups;\n  applying one fills in the duty, objective, comment, role slots, completion status, average item\n  level, loot rules, languages and private-party password, then posts the listing for you. There\n  is a button for it beside the game's own *Recruit Members*, and a *Save as Preset* button under\n  any listing you open.\n- **Keep your party alive with Auto Refresh.** Re-posts your listing on a timer (Edit → Recruit,\n  exactly like doing it by hand) so it never falls off the board, with a live countdown in the\n  main window. Double-click the interval to set anything from 1 to 55 minutes, and optionally have\n  it stop on its own after a set number of hours. Disabled automatically if you already run the\n  standalone RecruitmentRefresher plugin.\n- **Fixes the party finder's one-job slot trap.** Lock a slot to a single job in the game's own\n  window and it stays locked to that job — so when that player leaves, the seat can only ever be\n  filled by somebody on the same job, and your listing quietly stops recruiting. The plugin\n  notices the member leaving, waits five seconds for the game to settle, then broadens the seat\n  from the one job back to its role and re-posts. *Adjust 1-slot locked jobs while recruiting*,\n  under the party list.\n- **Role & job control** — per-slot role or individual job selection with the same categories as\n  the in-game window, or let the game auto-adjust roles (\"Seek Job Distributions\").\n- **Share presets** — every preset exports to a single-line code you can paste into Discord.\n  *Share* on a preset's menu opens the code with a copy button; the **Import** button next to\n  *Create New Preset* takes one back in, either pasted or straight off your clipboard.\n- **Your party, live** — everyone in the party with their job, and what the listing is\n  recruiting for, including somebody else's listing you joined across worlds. Report, kick\n  and blacklist sit in a menu on each row; blacklisting drives the game's own list, by party\n  slot inside a duty and through the Contacts window outside one.\n\n## Installation\n\n1. Install [XIVLauncher](https://goatcorp.github.io/) and enable Dalamud.\n2. Open Dalamud Settings (`/xlsettings`) → **Experimental** → **Custom Plugin Repositories**.\n3. Add this repository URL:\n   ```\n   https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/repo.json\n   ```\n4. Open the plugin installer (`/xlplugins`), search for **PF Analysis**, and install it.\n\n## Commands\n\n| Command | Effect |\n| --- | --- |\n| `/pfa` | Toggle the PF Analysis window |\n| `/pfa apply <name>` | Post a preset by name — put this in a hotbar macro |\n| `/pfa list` | List your presets and the duty each one is set to |\n| `/pfa refresh` | Re-post your current listing immediately |\n\n`/pfanalysis`, `/pfp` and `/pfpresets` are aliases for the same command, so every old macro\nand forum post still works.\n\n`apply` matches the preset name case-insensitively, and accepts a unique prefix or partial\nname (`/pfa apply savage` finds \"M4S Savage Prog\"). If the name is ambiguous it says so\nrather than guessing.\n\n## Building\n\n1. Install the [.NET SDK](https://dotnet.microsoft.com/download) and run FFXIV via\n   XIVLauncher at least once (the build references Dalamud's libraries from\n   `%AppData%\\XIVLauncher\\addon\\Hooks\\dev`).\n2. Run `build.bat` on Windows or `build.sh` on Linux, or `dotnet build -c Release`.\n3. `build.bat` also copies the output to `%AppData%\\XIVLauncher\\devPlugins\\PfPresets` so\n   you can load it in-game via *Dev Plugins*.\n\n`--no-ratings` (`-p:EnableRatings=false`) builds the official-repo variant, which contains\nnone of the ratings code. Read `docs/building.md` first — it covers which output the in-game\ndev plugin actually loads.\n\n### Project layout\n\n```\nPlugin.cs            Entry point: service wiring, chat commands\nConfiguration.cs     Saved settings, preset CRUD, and config migrations\nCore/                Duty tracking, and the rating / clears / feed HTTP clients\nData/                Preset model, job/duty static data, bitmask conversions, share codec\nGame/                Native Party Finder automation (memory writes, UI clicks, refresher)\nUI/                  ImGui windows (one partial class file per window) and the theme\ndocs/                Build notes, the ratings design, and the structured release history\nrepo/                The Dalamud plugin repository served from GitHub (repo.json + zips)\n```\n\n`Core/` and `UI/` are both split by concern rather than by size — `RatingService.*.cs` and\n`PluginUI.*.cs` are partial classes, one file per thing they do, so the ratings service and the\nmain window are each readable a piece at a time.\n\nPresets reference their duty by `ContentFinderCondition` row id (`PfPresetData.DutyRowId`),\nwith the display name kept only as a fallback for presets saved before 3.0.0.1 and for the\nhandful of high-end duties missing from the game sheet. `Configuration.Migrate` back-fills\nthe ids on first load.\n\n## Credits\n\n- The auto-refresh approach (native OpenPartyFinder signature and the Edit → Recruit\n  click sequence) is ported from\n  [RecruitmentRefresher](https://github.com/anya-hichu/RecruitmentRefresher)\n  by anya-hichu (AGPL-3.0).\n- The native button-click helper is a port of `ClickAddonButton` from\n  [ECommons](https://github.com/NightmareXIV/ECommons) by NightmareXIV (MIT).\n- Built on [Dalamud](https://github.com/goatcorp/Dalamud) and\n  [FFXIVClientStructs](https://github.com/aers/FFXIVClientStructs).\n\n## License\n\n[AGPL-3.0](LICENSE). This project incorporates code from RecruitmentRefresher\n(AGPL-3.0), so the project as a whole is distributed under the same license.\n\nFINAL FANTASY XIV © SQUARE ENIX CO., LTD. This project is not affiliated with\nSquare Enix.",
+      "title": "PfPresets",
+      "url": "https://github.com/Marobotic/PfPresets"
+    }
+  },
+  "projection": {
+    "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+    "contractRevision": "projection-contract-v1-f507480528a1e6af",
+    "outputs": {
+      "automation": {
+        "recordDigest": "d9b2dc16f73120762c6fd4ebe13cdad7c7808cac1f970fbe1749b9aca7b6ee86",
+        "records": 1
+      },
+      "behaviorConsistency": {
+        "recordDigest": "129606767dd90be471de12ebdc5623a087e6112edc0891e53b013d32c5c865b5",
+        "records": 1
+      },
+      "capabilityIds": {
+        "recordDigest": "598d70c5d9e37442f46bccdbbd946f40bf85e608a719669124890d5245996aaa",
+        "records": 14
+      },
+      "findings": {
+        "backingDataset": "findings",
+        "recordDigest": "38bba772d4f1f7db1126329773ceef0d6bbb88b4df499cbcc07a53425e868fda",
+        "records": 19
+      }
+    },
+    "projectionRevision": "projection-v1-4a2803be4a38d234",
+    "recursiveInputsForbidden": [
+      "findings",
+      "permissionCandidates",
+      "automationCapabilities",
+      "behaviorConsistency"
+    ],
+    "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+    "schema": "omega.sigmascope.projection-contract.v1"
+  },
+  "scan": {
+    "artifact_channel": "stable",
+    "artifact_sha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+    "artifact_url": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+    "assembly_version": "2.4.0.0",
+    "capabilities_json": [
+      "Bundled executable",
+      "Download/execute potential",
+      "Endpoint: api.github.com",
+      "Endpoint: github.com",
+      "Endpoint: marobotic.dev",
+      "Endpoint: openfontlicense.org",
+      "Endpoint: raw.githubusercontent.com",
+      "Endpoint: schemas.microsoft.com",
+      "Endpoint: www.reddit.com",
+      "Filesystem write",
+      "Game memory/hooks",
+      "Hard-coded external file access",
+      "Keyboard input injection",
+      "Native/PInvoke",
+      "Network access",
+      "Process execution",
+      "Registry access"
+    ],
+    "caution_count": 11,
+    "critical_count": 0,
+    "error": "",
+    "high_count": 2,
+    "highest_severity": "high",
+    "informational_count": 6,
+    "plugin_id": 1799,
+    "report_json": {
+      "artifactAnalysisRepresentativeScanId": 0,
+      "artifactAnalysisReused": false,
+      "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+      "artifactBytes": 483469,
+      "artifactIdentity": {
+        "artifactAssemblyVersion": "2.4.1.0",
+        "artifactBytes": 483469,
+        "artifactSha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+        "catalogAssemblyVersion": "2.4.0.0",
+        "manifestInternalName": "TrueFPS",
+        "manifestPath": "TrueFPS.json",
+        "manifestRepositoryUrl": "",
+        "resolvedArtifactUrl": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+        "schema": "omega.sigmascope.artifact-identity.v1",
+        "versionMatchesCatalog": false
+      },
+      "artifactIdentityContractVersion": 1,
+      "automation": {
+        "capabilities": [
+          {
+            "automationLevel": "full-gameplay-automation",
+            "capabilityId": "input.keyboard.inject",
+            "confidence": "very-high",
+            "indirect": false,
+            "label": "Keyboard input injection",
+            "reachable": true
+          }
+        ],
+        "level": "full-gameplay-automation"
+      },
+      "behaviorConsistency": {
+        "capabilities": [
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "artifact.bundled-executable",
+            "label": "Bundled executable",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "behavior.download-execute",
+            "label": "Download/execute potential",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "dynamic-code",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "dynamic.code",
+            "label": "Dynamic code or assembly loading",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.external-path",
+            "label": "Hard-coded external path access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.read",
+            "label": "Filesystem read access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "filesystem",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "filesystem.write",
+            "label": "Filesystem write access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "game-memory",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "game.memory.read",
+            "label": "Game memory/signature access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "input",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "input.keyboard.inject",
+            "label": "Keyboard input injection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "native",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "native.interop",
+            "label": "Native interoperability",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.http",
+            "label": "HTTP/network client access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "network",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "network.outbound",
+            "label": "Outbound network access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.execute",
+            "label": "External process execution",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "process",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "process.inspect",
+            "label": "Process inspection",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          },
+          {
+            "category": "system",
+            "declared": false,
+            "declaredDestinations": [],
+            "developerReason": "",
+            "expected": null,
+            "id": "registry.access",
+            "label": "Windows Registry access",
+            "observed": true,
+            "required": false,
+            "state": "observed-no-profile"
+          }
+        ],
+        "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+        "destinations": {
+          "declared": [],
+          "declaredNotObserved": [],
+          "explained": [],
+          "observed": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "api.github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "observedWithoutProfile": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "api.github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "Low",
+              "host": "github.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "unexplained": []
+        },
+        "developerProfileSha256": "",
+        "profileAvailable": false,
+        "profileStatus": "absent",
+        "schema": "omega.sigmascope.behavior-consistency.v1",
+        "semantics": "Comparison only: developer claims never suppress, downgrade, or prove independent SigmaScope observations.",
+        "summary": {
+          "declaredCapabilityCount": 0,
+          "declaredDestinationCount": 0,
+          "declaredDestinationNotObservedCount": 0,
+          "destinationsUndetermined": false,
+          "expectedNotObservedCount": 0,
+          "expectedObservedCount": 0,
+          "explainedDestinationCount": 0,
+          "notExpectedNotObservedCount": 0,
+          "notExpectedObservedCount": 0,
+          "observedCapabilityCount": 14,
+          "observedConcreteDestinationCount": 7,
+          "observedDestinationWithoutProfileCount": 7,
+          "observedUndeclaredCount": 0,
+          "observedWithoutProfileCount": 14,
+          "unexplainedDestinationCount": 0
+        }
+      },
+      "capabilities": [
+        "Bundled executable",
+        "Download/execute potential",
+        "Endpoint: api.github.com",
+        "Endpoint: github.com",
+        "Endpoint: marobotic.dev",
+        "Endpoint: openfontlicense.org",
+        "Endpoint: raw.githubusercontent.com",
+        "Endpoint: schemas.microsoft.com",
+        "Endpoint: www.reddit.com",
+        "Filesystem write",
+        "Game memory/hooks",
+        "Hard-coded external file access",
+        "Keyboard input injection",
+        "Native/PInvoke",
+        "Network access",
+        "Process execution",
+        "Registry access"
+      ],
+      "capabilityIds": [
+        "artifact.bundled-executable",
+        "behavior.download-execute",
+        "dynamic.code",
+        "filesystem.external-path",
+        "filesystem.read",
+        "filesystem.write",
+        "game.memory.read",
+        "input.keyboard.inject",
+        "native.interop",
+        "network.http",
+        "network.outbound",
+        "process.execute",
+        "process.inspect",
+        "registry.access"
+      ],
+      "capabilityRegistryRevision": "capabilities-v1-899b65fc67d7848b",
+      "counts": {
+        "caution": 11,
+        "critical": 0,
+        "high": 2,
+        "informational": 6
+      },
+      "engineVersion": "2.15.0",
+      "error": "",
+      "highestSeverity": "high",
+      "intelligence": {
+        "componentSummary": {
+          "dependencyCount": 38,
+          "exactVersionObservedCount": 32,
+          "families": {
+            "managed-assembly": 32,
+            "native": 6
+          },
+          "fingerprint": "9c3e0a8bfaab6f16237a9255c61b78d57f96f2681b07b0b3ff53ca027f7903db",
+          "nativeRelationshipCounts": {
+            "bundledComponent": 0,
+            "externalOrRuntimeResolved": 1,
+            "platformLibrary": 13
+          },
+          "nativeRelationships": [
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "CloseTrace",
+              "library": "advapi32.dll",
+              "managedName": "CloseTrace",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 4,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "ControlTraceW",
+              "library": "advapi32.dll",
+              "managedName": "ControlTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "EnableTraceEx2",
+              "library": "advapi32.dll",
+              "managedName": "EnableTraceEx2",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "OpenTraceW",
+              "library": "advapi32.dll",
+              "managedName": "OpenTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "ProcessTrace",
+              "library": "advapi32.dll",
+              "managedName": "ProcessTrace",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "StartTraceW",
+              "library": "advapi32.dll",
+              "managedName": "StartTraceW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 2,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTCloseAdapter",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTCloseAdapter",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTGetScanLine",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTGetScanLine",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "D3DKMTOpenAdapterFromGdiDisplayName",
+              "library": "gdi32.dll",
+              "managedName": "D3DKMTOpenAdapterFromGdiDisplayName",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "GetModuleHandleW",
+              "library": "kernel32.dll",
+              "managedName": "GetModuleHandleW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "QueryPerformanceFrequency",
+              "library": "kernel32.dll",
+              "managedName": "QueryPerformanceFrequency",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFpsHelper.exe",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "external-or-runtime-resolved",
+              "entryPoint": "nvapi_QueryInterface",
+              "library": "nvapi64.dll",
+              "managedName": "NvQuery",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 1,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "EnumDisplaySettingsW",
+              "library": "user32.dll",
+              "managedName": "EnumDisplaySettingsW",
+              "targetPath": ""
+            },
+            {
+              "confidence": "VeryHigh",
+              "consumerPath": "TrueFPS.dll",
+              "directManagedCallCount": 2,
+              "directManagedCallObserved": true,
+              "disposition": "platform-library",
+              "entryPoint": "keybd_event",
+              "library": "user32.dll",
+              "managedName": "keybd_event",
+              "targetPath": ""
+            }
+          ],
+          "pluginRelationships": [],
+          "requirements": {
+            "bundled": 2,
+            "observed": 36
+          },
+          "schema": "omega.sigmascope.component-summary.v1",
+          "versionUnknownCount": 0
+        },
+        "coverage": {
+          "analyzed": 38,
+          "binaryOnly": 0,
+          "dynamicallyDownloaded": 0,
+          "externalPlugin": 0,
+          "known": 0,
+          "notAnalyzed": 0,
+          "requirements": {
+            "bundled": 2,
+            "observed": 36,
+            "optional": 0,
+            "required": 0,
+            "soft": 0,
+            "unknown": 0
+          },
+          "total": 38
+        },
+        "endpointSummary": {
+          "concreteDestinationCount": 9,
+          "destinationsUndetermined": false,
+          "hostCount": 7,
+          "hosts": [
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "api.github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "github.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "marobotic.dev",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 2,
+              "confidence": "Low",
+              "host": "openfontlicense.org",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "recognised-platform"
+              ],
+              "concreteCount": 2,
+              "confidence": "VeryHigh",
+              "host": "raw.githubusercontent.com",
+              "literalCount": 2,
+              "originTypes": [
+                "artifact-binary-string",
+                "artifact-config"
+              ]
+            },
+            {
+              "classifications": [
+                "insecure-http"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "schemas.microsoft.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            },
+            {
+              "classifications": [
+                "unrecognised-host"
+              ],
+              "concreteCount": 1,
+              "confidence": "Low",
+              "host": "www.reddit.com",
+              "literalCount": 1,
+              "originTypes": [
+                "artifact-binary-string"
+              ]
+            }
+          ],
+          "literalCount": 9,
+          "networkCapabilityObserved": true,
+          "schema": "omega.sigmascope.endpoint-summary.v1"
+        },
+        "limits": {
+          "droppedByCollection": {},
+          "truncated": false
+        },
+        "networkEndpoints": [
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "api.github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://api.github.com/repos/NVIDIA/DLSS/releases/latest"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "github.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://github.com/reddit/redditsans)Reddit"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "marobotic.dev",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://marobotic.dev/truefps/libs/"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "openfontlicense.org",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://openfontlicense.org/https://openfontlicense.org/Reddit"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "openfontlicense.org",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://openfontlicense.org/https:/openfontlicense.org/<redacted>"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "VeryHigh",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-config",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS-icon.png"
+          },
+          {
+            "classification": "recognised-platform",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "raw.githubusercontent.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "source hosting",
+            "url": "https://raw.githubusercontent.com/NVIDIA/DLSS/v"
+          },
+          {
+            "classification": "insecure-http",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "schemas.microsoft.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unencrypted web traffic",
+            "url": "http://schemas.microsoft.com/windows/2004/02/mit/task"
+          },
+          {
+            "classification": "unrecognised-host",
+            "concreteDestinationEvidence": true,
+            "confidence": "Low",
+            "host": "www.reddit.com",
+            "origin": "artifact",
+            "originType": "artifact-binary-string",
+            "purpose": "unrecognised public host",
+            "url": "https://www.reddit.com/https://www.s-ings.com/This"
+          }
+        ]
+      },
+      "manifestObservation": {
+        "channel": "stable",
+        "downloadUrl": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+        "internalName": "TrueFPS",
+        "manifestVersion": "2.4.0.0",
+        "observationId": 152942,
+        "observationKey": "manifest-087e94ab116bf0312502fec6d73d",
+        "repositoryUrl": "https://github.com/Marobotic/PfPresets",
+        "schema": "omega.manifest-observation.v1",
+        "variantId": 94620
+      },
+      "manifestObservationContractVersion": 1,
+      "package": {
+        "archive": "True",
+        "bundledExecutableCount": 1,
+        "bundledManagedAssemblyCount": 2,
+        "bundledNativeLibraryCount": 0,
+        "fileCount": 10,
+        "uncompressedBytes": 1243273
+      },
+      "scanProvenance": {
+        "artifactAnalysisRevision": "artifact-analysis-v3-1e8b11e37302a08c",
+        "attemptId": "attempt-v2-b56a087ff7afa2a7",
+        "attemptNumber": 1,
+        "baselineSecurityRebuild": false,
+        "catalogIdentityEpoch": "omega-catalog-identity-v1",
+        "catalogRevision": "cat-json-v1-d8808953032901f8",
+        "definitionsRevision": "defs-v1-f9edc76bfd22c61f",
+        "observedSourceCommit": "",
+        "observedSourceRef": "",
+        "observedSourceRepository": "",
+        "primaryReason": "new_variant",
+        "queueKey": "variant-94620",
+        "queueSeedRevision": "queue-seed-v2-2b5c1fc24a9d06f2",
+        "reasons": [
+          "new_variant"
+        ],
+        "ruleSetRevision": "rules-v1-f32b14c85f7eea4d",
+        "scannerBundleSha256": "d629c6fda593c451ffec6218230827c20c3b5e9982c2c6a9698efbe5a7619446",
+        "scannerRevision": "scanner-v1-95ded325b6247964",
+        "schema": "omega.sigmascope.scan-provenance.v1",
+        "sourceAnalysisRevision": "source-analysis-v1-98384383edb58c8f",
+        "sourceObservationRevision": "source-observations-v1-559b8c5669c1894e",
+        "targetFingerprint": "artifact-target-v2-3c0387de14793c6f0fd0",
+        "variantId": 94620,
+        "workType": "artifact"
+      },
+      "scannedAtUtc": "2027-01-01T09:11:36Z",
+      "scannerVersion": "2.15.0",
+      "schema": "omega.security-evidence.scan-summary.v2",
+      "secondarySecurity": {
+        "artifactSha256": "6cc5c37ac7c652782178b757c902dc12ad2ad5070abc7ce789a0d8675accd354",
+        "engines": [
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "yara",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          },
+          {
+            "available": true,
+            "enabled": false,
+            "engine": "clamav",
+            "error": "",
+            "executableIdentity": {},
+            "matches": [],
+            "policyRevision": "",
+            "revision": "",
+            "scanScope": {},
+            "schema": "omega.sigmascope.secondary-engine-result.v1",
+            "status": "disabled",
+            "version": ""
+          }
+        ],
+        "matchCount": 0,
+        "schema": "omega.sigmascope.secondary-security.v1",
+        "semantics": "supplemental-evidence-only"
+      },
+      "secondarySecurityContractVersion": 3,
+      "source": {
+        "attribution": {
+          "basis": [],
+          "confidence": 0,
+          "coverageLabel": "Unresolved",
+          "schema": "omega.artifact-source-attribution.v1"
+        },
+        "available": false,
+        "branch": "",
+        "candidates": [
+          "https://github.com/Marobotic/PfPresets"
+        ],
+        "commit": "",
+        "dependencyIntelligence": {
+          "fingerprints": {
+            "relevantSourceSha256": ""
+          }
+        },
+        "developerProfile": {
+          "bytes": 0,
+          "diagnostics": [],
+          "path": "",
+          "profile": {},
+          "schema": "",
+          "sha256": "",
+          "status": "",
+          "valid": false
+        },
+        "error": "",
+        "provenance": {},
+        "repository": "https://github.com/Marobotic/PfPresets",
+        "treeSha256": ""
+      },
+      "sourceAnalysisRepresentativeScanId": 0,
+      "sourceAnalysisReused": false,
+      "sourceAnalysisRevision": "",
+      "sourceAttributionContractVersion": 1,
+      "status": "complete",
+      "workType": "artifact"
+    },
+    "scan_id": 11,
+    "scanned_at_utc": "2027-01-01T09:11:36Z",
+    "scanner_version": "2.15.0",
+    "source_available": 0,
+    "source_commit": "",
+    "source_id": 76,
+    "source_repository": "https://github.com/Marobotic/PfPresets",
+    "source_to_binary_verified": 0,
+    "status": "complete",
+    "variant_id": 94620
+  },
+  "schema": "omega.security-evidence.variant.v2",
+  "source": {
+    "content_sha256": "7b7e06e09a441d60c6dc247ba4c349e5d40a1eaf3d479f0ea7321d038f369a4a",
+    "curated_id": "marobotic-pfpresets-repo-json",
+    "description": "Repository index discovered in the user-provided Dalamud source batches (repo/repo.json).",
+    "discovered_by": "curated-sources.json",
+    "enabled_by_default": 1,
+    "etag": "\"ff253427fb96b78ee7c93f655ab0e07b79e404316a9c8924d41e988750bd7fbb\"",
+    "highest_api": 15,
+    "integrate_with_dalamud": 0,
+    "is_official": 0,
+    "kind": "aggregator",
+    "last_checked_utc": "2026-12-31T10:15:06Z",
+    "last_error": "",
+    "last_modified": "",
+    "last_success_utc": "2026-12-31T10:15:06Z",
+    "name": "Marobotic/PfPresets",
+    "plugin_count": 10,
+    "provider": "Marobotic/PfPresets",
+    "source_id": 76,
+    "source_repo_url": "",
+    "url": "https://raw.githubusercontent.com/Marobotic/PfPresets/HEAD/repo/repo.json"
+  },
+  "sourceId": 76,
+  "variant": {
+    "active": 1,
+    "applicable_version": "any",
+    "assembly_version": "2.4.0.0",
+    "author": "Marobotic",
+    "authors_json": [
+      "Marobotic"
+    ],
+    "category_tags_json": [],
+    "changelog": "2.4.0: first release.",
+    "dalamud_api_level": 15,
+    "description": "Shows FPS in the server info bar, counting generated frames too: \"FPS: 120+\" with + when frame generation adds frames the game never rendered.\n\nWindows: install the small TrueFPS helper from the window (one admin prompt). It measures presented frames, so NVIDIA Smooth Motion, Lossless Scaling and other frame generation are counted. Without it you see the rendered rate.\nLinux (Wine/Proton): detects lsfg-vk, afmf-linux and NVIDIA Smooth Motion in the game and their multiplier, nothing to install.\n\nUpscaling: FSR 1, FSR 3.1, FSR 4 (AMD RX 9000, also on Linux), Intel XeSS and NVIDIA DLSS (with an update to NVIDIA's newest version), with render scale and sharpness. FSR 4, XeSS and FSR or DLSS frame generation are downloaded from marobotic.dev the first time you pick them (3 to 27 MB). The engine is UpscaleBuddy by SheepGoMeh (MIT).\n\nClick the entry (or /truefps) for the window: shown and rendered FPS, which frame generation is on, NVIDIA Smooth Motion and Lossless Scaling on/off (Windows), lsfg-vk Off/2x/3x/4x or Adaptive (Linux), and the upscaler. /truefps removehelper uninstalls the helper.",
+    "dip17_channel": "",
+    "download_count": 0,
+    "download_link_install": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+    "download_link_testing": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+    "download_link_update": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+    "first_seen_utc": "2026-12-31T10:15:06Z",
+    "icon_url": "",
+    "image_urls_json": [],
+    "is_hide": 0,
+    "is_testing_exclusive": 0,
+    "last_seen_utc": "2026-12-31T10:15:06Z",
+    "last_update": 0,
+    "minimum_dalamud_version": null,
+    "name": "TrueFPS",
+    "plugin_id": 1799,
+    "punchline": "FPS counter that sees generated frames, plus upscaling: FSR 4, FSR 3.1, XeSS and DLSS.",
+    "raw_manifest_json": {
+      "AcceptsFeedback": false,
+      "ApplicableVersion": "any",
+      "AssemblyVersion": "2.4.0.0",
+      "Author": "Marobotic",
+      "CanUnloadAsync": false,
+      "Changelog": "2.4.0: first release.",
+      "DalamudApiLevel": 15,
+      "Description": "Shows FPS in the server info bar, counting generated frames too: \"FPS: 120+\" with + when frame generation adds frames the game never rendered.\n\nWindows: install the small TrueFPS helper from the window (one admin prompt). It measures presented frames, so NVIDIA Smooth Motion, Lossless Scaling and other frame generation are counted. Without it you see the rendered rate.\nLinux (Wine/Proton): detects lsfg-vk, afmf-linux and NVIDIA Smooth Motion in the game and their multiplier, nothing to install.\n\nUpscaling: FSR 1, FSR 3.1, FSR 4 (AMD RX 9000, also on Linux), Intel XeSS and NVIDIA DLSS (with an update to NVIDIA's newest version), with render scale and sharpness. FSR 4, XeSS and FSR or DLSS frame generation are downloaded from marobotic.dev the first time you pick them (3 to 27 MB). The engine is UpscaleBuddy by SheepGoMeh (MIT).\n\nClick the entry (or /truefps) for the window: shown and rendered FPS, which frame generation is on, NVIDIA Smooth Motion and Lossless Scaling on/off (Windows), lsfg-vk Off/2x/3x/4x or Adaptive (Linux), and the upscaler. /truefps removehelper uninstalls the helper.",
+      "DownloadLinkInstall": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+      "DownloadLinkTesting": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+      "DownloadLinkUpdate": "https://raw.githubusercontent.com/Marobotic/PfPresets/main/repo/TrueFPS.zip",
+      "InternalName": "TrueFPS",
+      "LoadPriority": 0,
+      "LoadRequiredState": 0,
+      "LoadSync": false,
+      "Name": "TrueFPS",
+      "Punchline": "FPS counter that sees generated frames, plus upscaling: FSR 4, FSR 3.1, XeSS and DLSS.",
+      "RepoUrl": "https://github.com/Marobotic/PfPresets",
+      "Tags": [
+        "fps",
+        "counter",
+        "frame generation",
+        "upscaling",
+        "fsr"
+      ]
+    },
+    "repo_url": "https://github.com/Marobotic/PfPresets",
+    "source_entry_key": "truefps|2.4.0.0|15|0|9",
+    "source_id": 76,
+    "tags_json": [
+      "fps",
+      "counter",
+      "frame generation",
+      "upscaling",
+      "fsr"
+    ],
+    "testing_assembly_version": null,
+    "testing_dalamud_api_level": null,
+    "variant_id": 94620
+  },
+  "variantId": 94620
+}

@@ -1,0 +1,53 @@
+[
+  {
+    "category": "filesystem",
+    "description": "References filesystem APIs together with an absolute path outside known FFXIV and Dalamud locations. Static analysis cannot prove the path is opened at runtime.",
+    "evidence_json": [],
+    "rule_id": "filesystem.external-path",
+    "severity": "caution",
+    "title": "Hard-coded external file path"
+  },
+  {
+    "category": "game-memory",
+    "description": "References Dalamud/game hooking or signature-scanning facilities that can alter behavior inside the game process.",
+    "evidence_json": [
+      "metadata:AutoMakeTimeline.dll: Dalamud.Hooking",
+      "metadata:AutoMakeTimeline.dll: HookFromAddress",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Plugin..ctor+0x474: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Plugin..ctor+0x498: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Plugin..ctor+0x59c: callvirt Dalamud.Plugin.Services.IGameInteropProvider.HookFromAddress: HookFromAddress",
+      "artifact:AutoMakeTimeline.dll: Dalamud.Hooking",
+      "artifact:AutoMakeTimeline.dll: HookFromAddress"
+    ],
+    "rule_id": "game.hooking",
+    "severity": "caution",
+    "title": "Game memory/signature hooking"
+  },
+  {
+    "category": "native",
+    "description": "References P/Invoke or dynamic native library loading.",
+    "evidence_json": [
+      "metadata:AutoMakeTimeline.dll: DllImportAttribute"
+    ],
+    "rule_id": "native.pinvoke",
+    "severity": "caution",
+    "title": "Unmanaged/native API access"
+  },
+  {
+    "category": "filesystem",
+    "description": "References APIs commonly used to create, modify, move, or delete files.",
+    "evidence_json": [
+      "metadata:AutoMakeTimeline.dll: FileStream",
+      "metadata:AutoMakeTimeline.dll: Directory.CreateDirectory",
+      "metadata:AutoMakeTimeline.dll: File.Move",
+      "metadata:AutoMakeTimeline.dll: File.Delete",
+      "metadata:AutoMakeTimeline.dll: WriteAllText",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Csv.Open+0x4: newobj System.IO.FileStream..ctor: FileStream",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Csv.Export+0x1: call System.IO.Directory.CreateDirectory: Directory.CreateDirectory",
+      "il:AutoMakeTimeline.dll:AutoMakeTimeline.Csv.Rewrite+0x79: call System.IO.File.Move: File.Move"
+    ],
+    "rule_id": "filesystem.write",
+    "severity": "informational",
+    "title": "Filesystem write access"
+  }
+]
